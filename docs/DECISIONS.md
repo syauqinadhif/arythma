@@ -133,3 +133,17 @@ Sumber: sample `HRTracker` + `ECGMonitor` (SDK 1.4.1), API reference online (`He
 **Laju sampel** dihitung dari timestamp `DataPoint`, bukan waktu tiba, karena saat layar mati platform mengirim data per batch ("tracking continuous heart rate normally gives 600 samples every 10 minutes").
 
 **Jam uji (SM-R890, firmware `R890XXU1EVA8`):** Health Platform awalnya `1.1.00.09` (koneksi gagal, minimum `1.6.05.03`), lalu ter-update ke `1.6.05.03` → koneksi sukses. Capability: `ACCELEROMETER, ACCELEROMETER_CONTINUOUS, BIA, BIA_ON_DEMAND, ECG, ECG_ON_DEMAND, HEART_RATE, HEART_RATE_CONTINUOUS, PPG_GREEN, PPG_IR, PPG_RED, SPO2, SPO2_ON_DEMAND, SWEAT_LOSS` (tanpa `PPG_CONTINUOUS`).
+
+## ADR-010 — `BatchAssembler` & field `ibiStatus` (2026-12-14)
+
+- **Protokol v1 ditambah field opsional** `SensorBatch.ibiStatus` (`@ProtoNumber(10)`, sejajar dengan `ibiMs`): `0` normal, `-1` error (`IBI_STATUS_LIST` SDK). Tanpa ini HP tidak bisa membedakan IBI valid. Field lama tidak berubah (AGENTS §6.2). Status yang hilang diisi `-1`.
+- **Window 30 s diselaraskan ke `originMs`** (waktu mulai sesi) **berdasarkan timestamp sampel**, bukan waktu tiba; `startEpochMs` = awal window. **Asumsi yang wajib dicek di 2.8:** `DataPoint.getTimestamp()` berupa epoch ms (sebanding dengan `System.currentTimeMillis()`). Sampel sebelum `originMs` atau untuk window yang sudah ditutup dibuang dan dihitung (`droppedSamples`).
+- **Penutupan window:** setelah semua stream yang diharapkan punya sampel ≥ akhir window (watermark), atau dipaksa bila stream terbaru sudah 12 menit melewati akhir window (data layar-mati dikirim per batch oleh platform).
+- **Flag gap per stream:** kosong, atau jarak antar-sampel / ke tepi window > 2× periode nominal (PPG/ACC 40 ms → 80 ms; HR 1 s → 2 s). Batch terakhir saat `flush()` memakai sampel terbaru sebagai batas akhir.
+- **Window tanpa data dilewati tanpa memakai `seq`**, sehingga `seq` yang loncat di HP (4.4) selalu berarti batch hilang, bukan periode off di mode interval.
+
+## ADR-011 — Preprocessing DeepBeat belum diketahui (2026-12-14)
+
+Repo `AshleyLab/deepbeat` hanya berisi bobot `.h5`, `utils.py` (fungsi metrik), dan notebook evaluasi yang memuat `test.npz` yang **sudah** diproses (`signal`, `qa_label`, `rhythm`, `parameters` = timestamp/stream/ID). Tidak ada kode filter, resampling, atau normalisasi. Parameter `bandpass_ppg` dan normalisasi (task 6.4 / 8.2) harus diambil dari paper DeepBeat (Torres-Soto & Ashley, npj Digital Medicine 2020) atau dikonfirmasi ke penulis; jangan ditebak.
+
+Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, predictions_r)`; kelas ritme `argmax` dengan indeks 1 = AF; kualitas "excellent" = indeks 2 pada output QA. Metrik dilaporkan sebagai rata-rata tertimbang per individu (TPR/TNR/FPR/FNR) plus PPV/NPV/F1 per episode.

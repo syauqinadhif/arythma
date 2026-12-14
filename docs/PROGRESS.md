@@ -108,3 +108,13 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 - [HUMAN] beri izin sensor di jam, tekan Mulai → cek ±25 Hz PPG & ACC, HR/IBI, 10 menit tanpa crash (kriteria Tahap 2).
 - `PPG_CONTINUOUS` belum tersedia di firmware jam ini; sementara pakai `PPG_GREEN` (deprecated). Update firmware jam (0B.6) masih disarankan.
 - 2.8 satuan ACC & PPG dari observasi.
+
+## 2026-12-14 — Tahap 3.2 + 3.7: BatchAssembler (dikerjakan sambil jam di-update)
+
+**Yang dikerjakan:** `wear/.../recording/BatchAssembler.kt` (window 30 s per timestamp sampel, watermark antar-stream, batas lag 12 menit, flag gap, `seq` tanpa lubang untuk window kosong, IBI + status). Field opsional `SensorBatch.ibiStatus` (proto 10). ADR-010.
+
+**Verifikasi:** `./gradlew assembleDebug test spotlessCheck lint` lulus; 24 tes JVM (baru: `BatchAssemblerTest` 12; `ProtocolRoundTripTest` mencakup `ibiStatus`).
+
+**Temuan:** repo DeepBeat tidak berisi kode preprocessing (ADR-011) → 6.4 `bandpass_ppg` ditunda sampai parameter dari paper dipastikan.
+
+**Tertunda:** asumsi timestamp SDK = epoch ms dicek di 2.8; `BatchAssembler` belum dipakai service (3.1).
