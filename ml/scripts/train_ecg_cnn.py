@@ -94,7 +94,7 @@ def write_report(path: Path, ev: dict, meta: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         "# ECG CNN — evaluasi test split CinC 2017\n\n"
-        f"Split: `{meta['split']}`, seed {SEED}, epoch terlatih {meta['epochs_run']}.\n\n"
+        f"Split: `{Path(meta['split']).relative_to(ML_ROOT.parent) if Path(meta['split']).is_absolute() else meta['split']}`, seed {SEED}, epoch terlatih {meta['epochs_run']}.\n\n"
         "F1 per kelas (apa adanya):\n\n"
         + "\n".join(f"- {c}: {v:.4f}" for c, v in ev["f1_per_class"].items())
         + f"\n\nF1 makro N/A/O (metrik CinC 2017): {ev['f1_macro_NAO']:.4f}\n\n"

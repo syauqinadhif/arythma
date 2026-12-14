@@ -1,0 +1,38 @@
+{
+ "name": "ecg_cnn_float16",
+ "file": "ecg_cnn_float16.tflite",
+ "sha256": "95187f599e4bbfea3b40f6c94e2ea1d0f7116b0bbbab290f2d3ff102302add7c",
+ "sample_hz": 300,
+ "window_samples": 9000,
+ "input_shape": [
+  1,
+  9000,
+  1
+ ],
+ "normalization": {
+  "type": "zscore",
+  "scope": "per_window",
+  "ddof": 0,
+  "pipeline": "preprocess.preprocess_ecg"
+ },
+ "classes": [
+  "N",
+  "A",
+  "O",
+  "~"
+ ],
+ "dataset_version": "cinc2017-REFERENCE-v3",
+ "quantization": "float16",
+ "exported_at": "2026-12-14T17:28:11+00:00",
+ "keras_parity": {
+  "bytes": 2119936,
+  "max_abs_prob_diff": 0.0009677708148956299,
+  "argmax_agreement": 1.0,
+  "test_f1_per_class": {
+   "N": 0.905982905982906,
+   "A": 0.8360655737704918,
+   "O": 0.7690058479532164,
+   "~": 0.6486486486486487
+  }
+ }
+}

@@ -247,7 +247,7 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 **Tujuan:** alur end-to-end jalan **sebelum** ada model ML, sekaligus jadi pembanding.
 
 - [x] 7.1 Python: `rr_irregularity_features(ibi_ms)` → RMSSD, CoV, sample entropy, dll.; `af_rule(features, thresholds)`.
-- [ ] 7.2 Python: deteksi R-peak ECG dengan NeuroKit2 → fitur RR → `af_rule`. Evaluasi di split test CinC 2017.
+- [x] 7.2 Python: deteksi R-peak ECG dengan NeuroKit2 → fitur RR → `af_rule`. Evaluasi di split test CinC 2017.
 - [ ] 7.3 Python: fitur motion gate dari ACC: magnitude `sqrt(x²+y²+z²)`, std per window, energi pita frekuensi; `is_clean(window)` berbasis threshold. Tentukan threshold awal dari PPG-DaLiA.
 - [x] 7.4 Kotlin (`mobile/.../signal/` & `.../inference/`): port fitur RR, `af_rule`, dan motion gate; tes paritas memakai golden.
 - [x] 7.5 Sambungkan ke pipeline HP: batch masuk → gate → aturan IBI → simpan `WindowResult` → episode sederhana.
@@ -276,12 +276,12 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Tujuan:** model konfirmasi ECG 30 detik.
 
-- [ ] 9.1 Preprocessing: resample 500→300 Hz (untuk data jam), bandpass 0.5–40 Hz, z-score, crop/pad 30 s (9.000 sampel).
+- [x] 9.1 Preprocessing: resample 500→300 Hz (untuk data jam), bandpass 0.5–40 Hz, z-score, crop/pad 30 s (9.000 sampel).
 - [x] 9.2 Model 1D-CNN/ResNet-1D kecil (target < 2 MB setelah kuantisasi), 4 kelas N/A/O/~.
 - [x] 9.3 Tangani ketidakseimbangan kelas (class weight / oversampling); augmentasi ringan (noise, scaling, baseline wander).
-- [ ] 9.4 Training di Colab; simpan config & seed; evaluasi per kelas (F1, confusion matrix) di test split.
-- [ ] 9.5 Bandingkan dengan baseline rule-based Tahap 7.2.
-- [ ] 9.6 Export `ecg_cnn.tflite` + `ecg_cnn.json`; verifikasi output TFLite vs Keras.
+- [x] 9.4 Training di Colab; simpan config & seed; evaluasi per kelas (F1, confusion matrix) di test split.
+- [x] 9.5 Bandingkan dengan baseline rule-based Tahap 7.2.
+- [x] 9.6 Export `ecg_cnn.tflite` + `ecg_cnn.json`; verifikasi output TFLite vs Keras.
 
 **Selesai jika:** `ml/reports/ecg_eval.md` lengkap; F1 kelas AF dilaporkan apa adanya (jangan dibulatkan/dipercantik).
 
@@ -291,10 +291,10 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Tujuan:** pipeline two-stage berjalan di HP.
 
-- [ ] 10.1 Taruh `*.tflite` + `*.json` di `mobile/src/main/assets/models/`; loader membaca metadata dan memvalidasi hash/sampling rate.
+- [x] 10.1 Taruh `*.tflite` + `*.json` di `mobile/src/main/assets/models/`; loader membaca metadata dan memvalidasi hash/sampling rate.
 - [ ] 10.2 Port preprocessing DeepBeat & ECG ke Kotlin; **tes paritas golden wajib lulus**.
 - [ ] 10.3 `PpgClassifier` (LiteRT): input window 25 s → output kualitas + probabilitas AF.
-- [ ] 10.4 `EcgClassifier` (LiteRT): input 30 s → 4 kelas + probabilitas.
+- [x] 10.4 `EcgClassifier` (LiteRT): input 30 s → 4 kelas + probabilitas.
 - [ ] 10.5 `EpisodeEngine`: window clean (gate ACC) → PPG → jika **k dari n** window terakhir AF (default 3/5, konfigurasi di DataStore) → kirim `request_ecg` ke jam (dengan cooldown, mis. maks 1×/30 menit) → hasil ECG menentukan status episode (`SUSPECTED`, `CONFIRMED_AF`, `NOT_AF`, `INCONCLUSIVE`).
 - [ ] 10.6 Inference di background (WorkManager/coroutine `Dispatchers.Default`); ukur waktu inference per window dan log.
 - [x] 10.7 Unit test `EpisodeEngine` dengan skenario sintetis (AF berulang, noise, cooldown).

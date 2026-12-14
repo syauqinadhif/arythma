@@ -37,9 +37,8 @@ __pycache__/
 
 # ML data & models
 ml/data/
-ml/models/*
-!ml/models/*.tflite
-ml/models/*.h5
+# shipped models live in mobile/src/main/assets/models/
+ml/models/
 
 # Subject / recording exports
 *.csv

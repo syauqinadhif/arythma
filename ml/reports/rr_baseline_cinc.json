@@ -1,0 +1,93 @@
+{
+ "feature": "nrmssd",
+ "min_beats": 8,
+ "fit_on_train": {
+  "threshold": 0.16583615851873706,
+  "sensitivity": 0.9096045197740112,
+  "specificity": 0.6253909843606256,
+  "youden_j": 0.5349955041346368
+ },
+ "splits": {
+  "train": {
+   "records": 5969,
+   "peak_detection_errors": 0,
+   "insufficient": 15,
+   "all_labels": {
+    "n": 5969,
+    "tp": 482,
+    "fp": 2025,
+    "tn": 3413,
+    "fn": 49,
+    "sensitivity": 0.9077212806026366,
+    "specificity": 0.627620448694373,
+    "precision": 0.19226166733147187,
+    "f1": 0.3173140223831468
+   },
+   "excluding_noise": {
+    "n": 5774,
+    "tp": 482,
+    "fp": 1844,
+    "tn": 3399,
+    "fn": 49,
+    "sensitivity": 0.9077212806026366,
+    "specificity": 0.6482929620446309,
+    "precision": 0.20722269991401548,
+    "f1": 0.33741687084354216
+   }
+  },
+  "val": {
+   "records": 1279,
+   "peak_detection_errors": 0,
+   "insufficient": 6,
+   "all_labels": {
+    "n": 1279,
+    "tp": 108,
+    "fp": 459,
+    "tn": 706,
+    "fn": 6,
+    "sensitivity": 0.9473684210526315,
+    "specificity": 0.6060085836909871,
+    "precision": 0.19047619047619047,
+    "f1": 0.31718061674008813
+   },
+   "excluding_noise": {
+    "n": 1237,
+    "tp": 108,
+    "fp": 419,
+    "tn": 704,
+    "fn": 6,
+    "sensitivity": 0.9473684210526315,
+    "specificity": 0.6268922528940338,
+    "precision": 0.2049335863377609,
+    "f1": 0.3369734789391576
+   }
+  },
+  "test": {
+   "records": 1280,
+   "peak_detection_errors": 0,
+   "insufficient": 4,
+   "all_labels": {
+    "n": 1280,
+    "tp": 104,
+    "fp": 441,
+    "tn": 726,
+    "fn": 9,
+    "sensitivity": 0.9203539823008849,
+    "specificity": 0.622107969151671,
+    "precision": 0.1908256880733945,
+    "f1": 0.3161094224924012
+   },
+   "excluding_noise": {
+    "n": 1238,
+    "tp": 104,
+    "fp": 400,
+    "tn": 725,
+    "fn": 9,
+    "sensitivity": 0.9203539823008849,
+    "specificity": 0.6444444444444445,
+    "precision": 0.20634920634920634,
+    "f1": 0.3371150729335494
+   }
+  }
+ }
+}

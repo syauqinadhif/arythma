@@ -214,3 +214,15 @@ Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, pred
   - Arti QA indeks 0/1 tidak dinyatakan eksplisit; paper menyebut kategori excellent / acceptable / noise.
 - **TFLite:** konversi float32 (463 KB) dan float16 (246 KB) berhasil. **Urutan output TFLite tidak sama dengan Keras** (output 0 = rhythm `[1,2]`, output 1 = QA `[1,3]`), jadi kode HP harus memetakan output berdasarkan bentuk, bukan indeks.
 - Evaluasi 8.3 butuh `test.npz` DeepBeat dari Synapse (`signal`, `qa_label`, `rhythm`, `parameters` = timestamp/stream/ID).
+
+## ADR-018 — Model ECG v1 & baseline RR (Tahap 7.2, 9) (2026-12-15)
+
+- **Data:** CinC 2017 `training2017.zip` + `REFERENCE-v3.csv` dari physionet.org/files/challenge-2017/1.0.0 (open access, wajib sitasi Clifford et al. 2017). 8528 rekaman: N 5076, A 758, O 2415, ~ 279. Split stratified per rekaman (tidak ada ID pasien): train 5969, val 1279, test 1280 (`ml/splits/cinc2017.json`, seed 42).
+- **Baseline RR (7.2):** R-peak NeuroKit2 → nRMSSD; threshold 0,1658 (Youden di train). Test: sens 0,920, spes 0,622, F1 AF 0,316. Spesifisitas rendah karena kelas O.
+- **ECG CNN v1:**
+  - ResNet-1D 1,05 jt parameter; class weight seimbang; augmentasi noise/skala/baseline wander; Adam 1e-3, ReduceLROnPlateau, EarlyStopping (val_loss, patience 8).
+  - Berhenti di epoch 38, dilatih di CPU M4 Pro sekitar 40 s/epoch.
+  - Test F1: N 0,906, **A 0,836** (sens 0,903, spes 0,975), O 0,769, ~ 0,649; makro N/A/O 0,837.
+- **Varian yang dipasang:** TFLite **float16** (2,1 MB), identik dengan Keras di seluruh test (argmax 100%, selisih prob maksimum < 0,001). int8 (1,1 MB) sedikit turun (F1 A 0,831, argmax sama 98,7%). Target "< 2 MB" sedikit terlewati; dipilih akurasi. Ganti dengan `export_ecg_cnn.py --ship int8` bila ukuran lebih penting.
+- `BundledModelTest` (JVM) memvalidasi hash, rate, window, dan urutan kelas model yang dibundel di setiap `./gradlew test`.
+- **Keterbatasan:** CinC = AliveCor 300 Hz. ECG Watch4 500 Hz → bandpass → resample 300 Hz belum dievaluasi; angka di atas tidak boleh diklaim berlaku untuk jam sebelum validasi.
