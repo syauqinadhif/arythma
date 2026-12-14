@@ -200,3 +200,17 @@ Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, pred
 - Analisis berjalan setelah data commit (`IncomingListener`), di dalam jalur terima channel; kegagalannya hanya di-log dan tidak pernah menjadi NACK.
 - **Keterbatasan sementara:** state engine (episode yang menunggu ECG) hanya di memori, jadi episode yang sedang menunggu tetap `SUSPECTED` kalau proses HP mati. Klasifikasi ECG menunggu model (10.4), jadi sampai saat itu episode akan berakhir `INCONCLUSIVE` karena timeout. Konfigurasi k/n/cooldown belum dari DataStore (11.6).
 - Skema Room v1 diubah langsung (kolom `rhythm`, `featuresJson`, `clean` nullable) karena belum ada instalasi yang menyimpan data. Mulai sekarang perubahan skema wajib menaikkan versi dan menulis migrasi (ADR-014).
+
+## ADR-017 — Bobot DeepBeat (Tahap 8.1) (2026-12-14)
+
+- **Sumber:** `deepbeat.h5` dari github.com/AshleyLab/deepbeat (GPL-3.0), SHA-256 `6df126f8…4eee3` (lengkap di `ml/scripts/fetch_deepbeat.py`). Disimpan di `ml/models/` (di-.gitignore); unduh ulang dengan `python scripts/fetch_deepbeat.py`.
+- **Pemeriksaan keamanan:** konfigurasi `.h5` dibaca dulu tanpa load. Isinya hanya `Conv1D`, `BatchNormalization`, `LeakyReLU`, `MaxPooling1D`, `Dropout`, `Flatten`, `Dense`, tanpa `Lambda`/custom layer. `load_deepbeat` menolak file dengan layer lain.
+- **Arsitektur:** Keras 2.2.4, 111.629 parameter. Input `(800, 1)` = 25 s @ 32 Hz. Dua output:
+  - `qa_output`: 3 kelas, softmax.
+  - `rhythm_output`: 2 unit, **sigmoid** (loss binary crossentropy, loss weight QA 0.2 / rhythm 5.0).
+- **Arti output** (dari `utils.py` & `table_2.ipynb` repo, bukan tebakan):
+  - Rhythm kolom 1 = AF; keputusan = `argmax`.
+  - QA `argmax == 2` = "excellent". Paper dan notebook menghitung metrik hanya pada window excellent.
+  - Arti QA indeks 0/1 tidak dinyatakan eksplisit; paper menyebut kategori excellent / acceptable / noise.
+- **TFLite:** konversi float32 (463 KB) dan float16 (246 KB) berhasil. **Urutan output TFLite tidak sama dengan Keras** (output 0 = rhythm `[1,2]`, output 1 = QA `[1,3]`), jadi kode HP harus memetakan output berdasarkan bentuk, bukan indeks.
+- Evaluasi 8.3 butuh `test.npz` DeepBeat dari Synapse (`signal`, `qa_label`, `rhythm`, `parameters` = timestamp/stream/ID).

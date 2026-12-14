@@ -261,7 +261,7 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Tujuan:** model PPG siap pakai di HP.
 
-- [ ] 8.1 Load `deepbeat.h5` (`tf_keras` / TF versi lama bila perlu), cetak `model.summary()`; dokumentasikan input (harapan: 800×1 = 25 s @ 32 Hz) dan **semua** output (kualitas sinyal + ritme) di `DECISIONS.md`. Jangan menebak arti output — cocokkan dengan kode/notebook repo DeepBeat.
+- [x] 8.1 Load `deepbeat.h5` (`tf_keras` / TF versi lama bila perlu), cetak `model.summary()`; dokumentasikan input (harapan: 800×1 = 25 s @ 32 Hz) dan **semua** output (kualitas sinyal + ritme) di `DECISIONS.md`. Jangan menebak arti output — cocokkan dengan kode/notebook repo DeepBeat.
 - [ ] 8.2 Tiru preprocessing DeepBeat persis (lihat kode repo) di `preprocess.py`.
 - [ ] 8.3 Evaluasi model asli di test set DeepBeat → harus mendekati angka paper; kalau jauh, preprocessing salah.
 - [ ] 8.4 Simulasi domain Watch4: resample data DeepBeat ke 25 Hz lalu kembali ke 32 Hz → evaluasi ulang (ukur dampak sampling rate jam).
