@@ -25,3 +25,31 @@ Log progres. Satu entri per task/kelompok task, terbaru di bawah.
 **Tertunda:**
 - Android Studio: arahkan SDK location ke `~/Android/sdk` (saat ini ada SDK kedua di `~/Library/Android/sdk`).
 - Tahap 0B seluruhnya [HUMAN].
+
+## 2026-12-14 — Repo publik & commit pertama
+
+- Package `com.arythma` dan repo publik dikonfirmasi user (ADR-003).
+- `.gitignore` (task 1.1) dibuat sebelum commit pertama: `*.aar`, SDK vendor, dataset, `.h5`, keystore, CSV export.
+- Repo: https://github.com/syauqinadhif/arythma (branch `main`).
+
+## 2026-12-14 — Tahap 1: Skeleton repo
+
+**Task:** 1.2–1.10
+
+**Yang dikerjakan:**
+- Gradle multi-module (`:shared`, `:wear`, `:mobile`), version catalog, wrapper 8.14.3 (ADR-004).
+- `shared`: `AppIds`, `SignalConfig`, `DataLayerPaths`, `SensorBatch`, `EcgRecording`, `Command`, `WatchStatus`, `ProtocolCodec` (ProtoBuf), `ArLog` (ADR-005).
+- `wear`: Compose for Wear OS, `minSdk 30`, layar "Hello Arythma", `standalone=false`.
+- `mobile`: Compose + Material 3, Hilt (`@HiltAndroidApp`, `@AndroidEntryPoint`), `minSdk 26`, layar "Hello Arythma" + disclaimer.
+- `applicationId = "com.arythma"` di kedua app.
+- Spotless + ktlint 1.5.0, `.editorconfig`.
+- `ml/config/signal_config.json`, `README.md`, ADR-004..006.
+
+**File berubah:** `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/`, `gradlew*`, `.editorconfig`, `shared/`, `wear/`, `mobile/`, `ml/config/`, `README.md`, `docs/*`.
+
+**Verifikasi:** `./gradlew assembleDebug test spotlessCheck lint` → BUILD SUCCESSFUL. 7 tes JVM lulus (`ProtocolRoundTripTest` 5, `SignalConfigTest` 2). Tes paritas dicek gagal bila `PPG_HZ` di JSON diubah ke 26, lalu dikembalikan.
+
+**Tertunda:**
+- [DEVICE ✓] Tahap 1: install kedua app ke jam & HP (butuh Tahap 0B selesai).
+- Tipe array PPG/ACC/ECG di protokol diverifikasi di task 2.8.
+- Lisensi repo belum dipilih (ADR-006).

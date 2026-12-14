@@ -148,15 +148,15 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 **Tujuan:** repo multi-module yang bisa di-build, dengan kontrak dasar sudah ada.
 
 - [x] 1.1 Inisialisasi Git, `.gitignore` (Android, Gradle, Python, `ml/data/`, `ml/models/*.h5`, `*.keystore`, `local.properties`, `.venv/`).
-- [ ] 1.2 Buat Gradle multi-module dengan Kotlin DSL: `settings.gradle.kts` (`:mobile`, `:wear`, `:shared`), `gradle/libs.versions.toml`, Gradle wrapper.
-- [ ] 1.3 Tanyakan user package/applicationId final (default `com.arythma`). Set **applicationId yang sama** di `mobile` dan `wear`.
-- [ ] 1.4 Module `shared`: `AppIds.kt`, `SignalConfig.kt` (nilai di `AGENTS.md` §6.1), `DataLayerPaths.kt`, data class `SensorBatch`, `EcgRecording`, `Command`, `WatchStatus` dengan `kotlinx.serialization` ProtoBuf.
-- [ ] 1.5 Module `wear`: Compose for Wear OS, `minSdk 30`, satu layar "Hello Arythma".
-- [ ] 1.6 Module `mobile`: Compose + Material 3, `minSdk 26`, satu layar "Hello Arythma", Hilt terpasang.
-- [ ] 1.7 Spotless + ktlint; helper logging `ArLog`.
-- [ ] 1.8 Unit test `shared`: round-trip serialisasi tiap data class; tes nilai `SignalConfig`.
-- [ ] 1.9 Buat `docs/PROGRESS.md`, `docs/DECISIONS.md` (isi awal: pilihan stack & lisensi), `README.md` singkat (cara build, cara dapat `.aar`).
-- [ ] 1.10 `ml/config/signal_config.json` berisi nilai yang sama dengan `SignalConfig.kt`.
+- [x] 1.2 Buat Gradle multi-module dengan Kotlin DSL: `settings.gradle.kts` (`:mobile`, `:wear`, `:shared`), `gradle/libs.versions.toml`, Gradle wrapper.
+- [x] 1.3 Tanyakan user package/applicationId final (default `com.arythma`). Set **applicationId yang sama** di `mobile` dan `wear`.
+- [x] 1.4 Module `shared`: `AppIds.kt`, `SignalConfig.kt` (nilai di `AGENTS.md` §6.1), `DataLayerPaths.kt`, data class `SensorBatch`, `EcgRecording`, `Command`, `WatchStatus` dengan `kotlinx.serialization` ProtoBuf.
+- [x] 1.5 Module `wear`: Compose for Wear OS, `minSdk 30`, satu layar "Hello Arythma".
+- [x] 1.6 Module `mobile`: Compose + Material 3, `minSdk 26`, satu layar "Hello Arythma", Hilt terpasang.
+- [x] 1.7 Spotless + ktlint; helper logging `ArLog`.
+- [x] 1.8 Unit test `shared`: round-trip serialisasi tiap data class; tes nilai `SignalConfig`.
+- [x] 1.9 Buat `docs/PROGRESS.md`, `docs/DECISIONS.md` (isi awal: pilihan stack & lisensi), `README.md` singkat (cara build, cara dapat `.aar`).
+- [x] 1.10 `ml/config/signal_config.json` berisi nilai yang sama dengan `SignalConfig.kt`.
 
 **Selesai jika:** `./gradlew assembleDebug test spotlessCheck` lulus. [DEVICE ✓] kedua app ter-install dan tampil di jam & HP.
 

@@ -34,3 +34,39 @@ Kandidat `compileSdk` untuk Tahap 1: **36** (platform tertinggi yang terpasang).
 - `com.arythma` tidak boleh diganti setelah commit pertama (dipakai untuk registrasi partner Samsung).
 - `*.aar` dan `docs/vendor/samsung-health-sensor-sdk/` di-`.gitignore` karena SDK Samsung berlisensi; cara mendapatkannya ditulis di README.
 - Dataset (`ml/data/`), checkpoint `.h5`, keystore, dan export CSV rekaman juga di-`.gitignore`.
+
+## ADR-004 — Versi build Tahap 1 (2026-12-14)
+
+| Komponen | Versi |
+|---|---|
+| Gradle wrapper | 8.14.3 |
+| Android Gradle Plugin | 8.11.0 |
+| Kotlin | 2.1.20 (KSP 2.1.20-2.0.1) |
+| Hilt | 2.56.2 (via KSP) |
+| kotlinx.serialization | 1.8.1 (ProtoBuf) |
+| Compose BOM | 2025.06.00 |
+| Wear Compose | 1.4.1 (`compose-material`) |
+| play-services-wearable | 19.0.0 |
+| Spotless / ktlint | 7.0.4 / 1.5.0 (`android_studio` style) |
+
+`compileSdk = 36`, `targetSdk = 36`; `minSdk` wear 30, mobile 26. Versi dipilih dari yang sudah ada di cache Gradle lokal (AGP 8.11, Kotlin 2.1.20, Gradle 8.14.3) supaya build pertama pasti resolvable. Upgrade boleh dilakukan nanti sebagai commit tersendiri.
+
+## ADR-005 — Bentuk modul `shared` & protokol v1 (2026-12-14)
+
+- `shared` adalah **Android library** (bukan JVM murni) supaya `ArLog` (`android.util.Log`) bisa dipakai bersama `wear` dan `mobile`. Konstanta dan kelas protokol tetap tidak memakai API Android.
+- `ArLog` memakai **satu tag `Arythma`** dengan prefix `[scope]` di pesan, supaya `adb logcat -s Arythma:*` (AGENTS §5) menangkap semuanya. `d`/`v` hanya aktif bila `BuildConfig.DEBUG`.
+- Semua field protokol memakai `@ProtoNumber` eksplisit (nomor tidak boleh dipakai ulang dalam v1); array memakai `@ProtoPacked`.
+- **Tipe sementara, wajib dicek di task 2.8:** `ppgGreen`, `accX/Y/Z` = `IntArray` (asumsi nilai mentah ADC), `EcgRecording.samples` = `FloatArray`, `leadOffFlags` = `IntArray` per sampel. Belum ada data yang dipertukarkan, jadi tipe ini masih boleh diubah di Tahap 2 tanpa melanggar aturan versi; setelah Tahap 4 berjalan, perubahan butuh path `v2`.
+- `SignalConfigTest` membaca `ml/config/signal_config.json` dan membandingkan semua kunci dengan `SignalConfig.asMap()`.
+
+## ADR-006 — Sumber data & lisensi (2026-12-14)
+
+| Aset | Lisensi / syarat | Dipakai di |
+|---|---|---|
+| PhysioNet/CinC Challenge 2017 | Open access (ODC-By), wajib sitasi | Tahap 7, 9 |
+| DeepBeat (`AshleyLab/deepbeat`, `deepbeat.h5`) | GPL-3.0 (kode); data Synapse syn21985690 non-komersial | Tahap 8 |
+| MIMIC PERform AF | Zenodo, lisensi dicek saat download | Uji tambahan |
+| PPG-DaLiA | Lisensi dicek saat download | Tahap 7.3, 12 |
+| Samsung Health Sensor SDK | Lisensi Samsung, tidak didistribusikan di repo | `wear/` |
+
+**Belum diputuskan:** lisensi repo ini. Repo sudah publik tanpa file `LICENSE`. Kalau kode/bobot turunan DeepBeat (GPL-3.0) masuk ke repo, lisensi repo perlu kompatibel dengan GPL-3.0.
