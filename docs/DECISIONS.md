@@ -148,6 +148,9 @@ Repo `AshleyLab/deepbeat` hanya berisi bobot `.h5`, `utils.py` (fungsi metrik), 
 
 Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, predictions_r)`; kelas ritme `argmax` dengan indeks 1 = AF; kualitas "excellent" = indeks 2 pada output QA. Metrik dilaporkan sebagai rata-rata tertimbang per individu (TPR/TNR/FPR/FNR) plus PPV/NPV/F1 per episode.
 
+- **Update (paper, PMC7481177, dibaca 2026-12-14):** "All signals were standardized to [0, 1] bounds and bandpass filtered and downsampled by a factor of 4" — data asli 128 Hz (kohort kardioversi) → 32 Hz. **Cutoff, orde, dan urutan filter tidak disebut**, begitu juga apakah min-max per window atau per rekaman. Window 25 s tanpa overlap untuk evaluasi, overlap untuk augmentasi training. Metrik paper dihitung pada window berkualitas "excellent"; split tanpa overlap partisipan. Kualitas: excellent / acceptable / noise.
+- Akibatnya `preprocess.minmax01` tersedia, tetapi pipeline PPG final (cutoff bandpass) **ditunda** sampai bisa dicocokkan dengan data DeepBeat dari Synapse (statistik sinyal yang sudah diproses) atau dikonfirmasi pembimbing. Tidak ada parameter yang ditebak.
+
 ## ADR-012 — Perekaman di jam (Tahap 3) (2026-12-14)
 
 - **`RecordingEngine`** (pure, dites dengan waktu virtual) menjalankan jadwal: periode on → buka 3 tracker continuous → `BatchAssembler` → `PendingStore`. Akhir periode on: **`flush()` tracker dulu, baru unset listener**, karena dokumen Samsung: "If a watch's display is off, Health Platform provides batched tracking data. flush() gives the collected data instantly." Penghentian flow memakai `close()` channel (bukan cancel) supaya sampel yang sudah diterima tetap diproses.
@@ -179,3 +182,12 @@ Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, pred
 - **Retensi:** hanya batch mentah > 14 hari yang dihapus; sesi bertanda "penelitian" tidak disentuh. ECG, episode, dan hasil window tidak dihapus otomatis (kecil dan dibutuhkan riwayat). Batas hari belum bisa diubah dari UI (Tahap 11.6).
 - **Format export v1** (`formatVersion` di `meta.json`): zip berisi `meta.json`, `batches.csv`, `ppg.csv`, `acc.csv`, `ibi.csv`, `ecg_<id>.csv`. ECG yang masuk ke export adalah yang mulai di dalam rentang batch sesi. Nilai PPG/ACC mentah (integer SDK). Fixture `ml/tests/fixtures/watch_export_v1/` dibuat oleh tes Kotlin dan dibaca pytest, jadi perubahan format di salah satu sisi gagal di tes.
 - Export hanya terjadi atas aksi user (tombol Export → share sheet). File sementara di `cacheDir/exports/` dihapus tiap export baru.
+
+## ADR-015 — Preprocessing portabel & golden (Tahap 6.4–6.6) (2026-12-14)
+
+- **Resample = interpolasi linear** ke `k / fs_out`, panjang `floor(n·fs_out/fs_in)`. Tanpa anti-alias: saat downsampling, sinyal di-band-limit dulu (ECG: bandpass 0.5–40 Hz sebelum 500→300 Hz).
+- **Filter = Butterworth** (`scipy.signal.butter`, output SOS) dijalankan **Direct Form II transposed dengan state awal nol** (`sosfilt`), zero-phase dengan perpanjangan ganjil `min(n−1, round(2·fs))` sampel, maju lalu mundur. Bukan `sosfiltfilt` SciPy (state awal steady-state, padlen 15) supaya mudah ditiru persis di Kotlin. Koefisien SOS dicatat di `ml/golden/preprocess.json` (`filters`).
+- **ECG model input** (`preprocess_ecg`): bandpass @fs → resample 300 Hz → 30 s pertama → z-score (ddof 0) → pad nol di akhir sampai 9000. Rekaman pendek di-z-score sebelum di-pad agar nol padding tidak mengubah statistik.
+- **Golden**: `python scripts/make_golden.py` → `ml/golden/preprocess.json` (12 digit signifikan). `tests/test_golden.py` gagal kalau file golden basi terhadap kode.
+- **Split per subjek** (`split.py`): stratifikasi per label subjek (label mayoritas), seed 42, file `ml/splits/<dataset>.json` dibuat oleh `scripts/make_splits.py` setelah data diunduh. CinC 2017 tidak punya ID pasien → tiap rekaman dianggap satu subjek (keterbatasan dataset).
+- **Loader**: CinC 2017 (WFDB, utamakan `REFERENCE-v3.csv`), PPG-DaLiA (pickle per subjek; struktur diambil dari readme dataset, wajib dicek dengan file asli). Loader DeepBeat & MIMIC PERform AF menunggu file aslinya bisa dilihat.

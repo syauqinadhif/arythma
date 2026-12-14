@@ -235,8 +235,8 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
   - **PPG-DaLiA** (PPG + ACC pergelangan saat aktivitas) — untuk motion gate.
 - [ ] 6.3 Loader per dataset → format seragam: `{signal: np.ndarray, fs: int, label, subject_id, record_id}`.
 - [ ] 6.4 `preprocess.py`: `resample(x, fs_in, fs_out)`, `bandpass_ppg`, `bandpass_ecg (0.5–40 Hz)`, `zscore`, `window(x, fs, seconds, step)`. Implementasi harus **mudah di-port ke Kotlin** (hindari fungsi SciPy yang sulit ditiru; dokumentasikan koefisien filter).
-- [ ] 6.5 `ml/scripts/make_golden.py`: hasilkan `ml/golden/*.json` (input acak + sinyal contoh → output tiap fungsi preprocessing).
-- [ ] 6.6 Split per subjek (train/val/test) disimpan sebagai file daftar ID, seed 42.
+- [x] 6.5 `ml/scripts/make_golden.py`: hasilkan `ml/golden/*.json` (input acak + sinyal contoh → output tiap fungsi preprocessing).
+- [x] 6.6 Split per subjek (train/val/test) disimpan sebagai file daftar ID, seed 42.
 
 **Selesai jika:** `pytest` lulus; tes memastikan tidak ada subjek yang muncul di dua split.
 
