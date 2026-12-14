@@ -158,3 +158,15 @@ Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, pred
 - **`WearGraph`**: satu `HealthServiceConnector`, `PendingStore`, dan engine aktif per proses; koneksi dibuka di `Application.onCreate`.
 - **ECG**: `EcgActivity` (on-demand tracker harus foreground). 30 s dihitung **mulai kontak elektroda pertama** (`LEAD_OFF == 0`), lead-off dicatat per sampel, hanya rekaman lengkap 15.000 sampel yang disimpan; batas tunggu 90 s. Saturasi (`MAX/MIN_THRESHOLD_MV`) belum dipakai.
 - `POST_NOTIFICATIONS` diminta di API 33+.
+
+## ADR-013 — Transport jam → HP (Tahap 4) (2026-12-14)
+
+- **Satu item per channel.** Jam membuka `ChannelClient` ke node HP (capability `arythma_phone`, utamakan `isNearby`) di path `/arythma/v1/batch` atau `/ecg`, menulis frame `[int32 panjang][ProtoBuf]` (`ChannelFraming`, maks 4 MiB), lalu menunggu **1 byte balasan di channel yang sama**: `ACK` (0x06) atau `NACK` (0x15). Ack di dalam channel dipilih supaya tidak perlu korelasi pesan terpisah.
+- **Hapus setelah ack.** Item baru dihapus dari `PendingStore` jam setelah `ACK`, dan HP baru mengirim `ACK` setelah transaksi Room commit. Duplikat (`sessionId`+`seq` sudah ada, atau `id` ECG sudah ada) tetap di-`ACK` agar antrean tidak macet.
+- **Urutan & retry.** ECG dikirim dulu, lalu batch urut kunci (waktu). Kegagalan pertama menghentikan putaran; retry backoff eksponensial 2 s → maks 5 menit; dipicu juga saat ada data baru dan tiap 5 menit. Timeout per item 30 s.
+- **Payload tak terbaca** di HP disimpan ke `filesDir/quarantine/` lalu di-`ACK` (versi protokol tak cocok tidak boleh memblokir antrean selamanya, dan datanya tetap ada). Gagal simpan (DB/disk) → `NACK`.
+- **Deteksi kehilangan (4.4).** `seq` tidak pernah dilewati di jam (ADR-010), jadi lubang `seq` di HP = batch hilang (mis. dibuang karena batas 200 MB antrean jam). Lubang dicatat di log saat batch masuk dan dihitung ulang dari Room (`SeqGaps.missing`) untuk UI.
+- **Perintah HP → jam** lewat `MessageClient` ke capability `arythma_watch`, payload `Command`. Android 12+ melarang memulai foreground service dari background: kalau `start` ditolak, jam menampilkan notifikasi "Mulai perekaman" yang memulai service saat diketuk. `request_ecg` = notifikasi getar + full-screen intent ke `EcgActivity`.
+- **Status jam** (`WatchStatus`) dikirim saat state engine / jumlah antrean / error berubah (debounce 1 s), setelah perintah, dan tiap 5 menit.
+- **`WearableListenerService.onChannelOpened` di HP** melayani channel secara sinkron (`runBlocking` + timeout 30 s) karena callback berjalan di thread worker dan service bisa di-unbind setelah callback kembali.
+- Backup Android dimatikan dan `dataExtractionRules` mengecualikan semua domain di kedua app (data kesehatan tidak boleh ikut cloud backup).
