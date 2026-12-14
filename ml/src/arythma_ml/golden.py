@@ -8,16 +8,19 @@ from pathlib import Path
 import numpy as np
 
 from arythma_ml import SEED
+from arythma_ml import features as F
 from arythma_ml import preprocess as pp
 from arythma_ml.config import ML_ROOT
 
 GOLDEN_PATH = ML_ROOT / "golden" / "preprocess.json"
+FEATURES_GOLDEN_PATH = ML_ROOT / "golden" / "features.json"
 GOLDEN_VERSION = 1
 SIGNIFICANT_DIGITS = 12
 
 
-def _num(v: float) -> float:
-    return float(f"{float(v):.{SIGNIFICANT_DIGITS}g}")
+def _num(v: float) -> float | None:
+    v = float(v)
+    return None if np.isnan(v) else float(f"{v:.{SIGNIFICANT_DIGITS}g}")
 
 
 def _arr(a: np.ndarray) -> list:
@@ -81,7 +84,46 @@ def build() -> dict:
     }
 
 
-def write(path: Path = GOLDEN_PATH) -> Path:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(build(), separators=(",", ":")) + "\n")
-    return path
+def build_features() -> dict:
+    rng = np.random.default_rng(SEED)
+    fs = 25
+    t = np.arange(625) / fs
+    still = np.tile([0.1, -0.2, 9.81], (625, 1)) + 0.02 * rng.normal(size=(625, 3))
+    walking = still + np.stack([2 * np.sin(2 * np.pi * 1.8 * t), np.sin(2 * np.pi * 0.9 * t), 3 * np.sin(2 * np.pi * 1.8 * t + 1)], 1)
+    ibi_sets = {
+        "regular": 800 + rng.normal(0, 15, 30),
+        "irregular": rng.uniform(450, 1150, 30),
+        "integers_with_ties": np.array([800, 800, 810, 790, 800, 800, 820, 780, 800, 800], dtype=float),
+        "irregular_120": rng.uniform(450, 1150, 120),
+        "short": np.array([812.0, 790.0]),
+        "single": np.array([900.0]),
+    }
+    cases: list[dict] = []
+    for name, ibi in ibi_sets.items():
+        out = F.rr_irregularity_features(ibi)
+        cases.append({"fn": "rr_irregularity_features", "name": name, "args": {}, "input": _arr(ibi), "keys": list(F.RR_FEATURES), "output": [_num(out[k]) for k in F.RR_FEATURES]})
+    sampen_in = rng.normal(size=60)
+    cases.append({"fn": "sample_entropy", "name": "explicit_r", "args": {"m": 2, "r": 0.3}, "input": _arr(sampen_in), "output": [_num(F.sample_entropy(sampen_in, 2, 0.3))]})
+    mag = np.sqrt((walking**2).sum(1))
+    cases.append({"fn": "band_energy", "name": "walking_mag", "args": {"fs": fs, "low_hz": 0.5, "high_hz": 5.0}, "input": _arr(mag), "output": [_num(F.band_energy(mag, fs, 0.5, 5.0))]})
+    for name, acc in (("still", still), ("walking", walking)):
+        out = F.motion_features(acc, fs)
+        cases.append({"fn": "motion_features", "name": name, "args": {"fs": fs}, "input": _arr(acc.reshape(-1)), "keys": list(F.MOTION_FEATURES), "output": [_num(out[k]) for k in F.MOTION_FEATURES]})
+    return {
+        "version": GOLDEN_VERSION,
+        "generator": "ml/scripts/make_golden.py",
+        "seed": SEED,
+        "sampen": {"m": F.SAMPEN_M, "r_factor": F.SAMPEN_R_FACTOR},
+        "motion_band_hz": list(F.MOTION_BAND_HZ),
+        "tolerance": {"max_abs_relative": 1e-6},
+        "cases": cases,
+    }
+
+
+def write() -> list[Path]:
+    written = []
+    for path, body in ((GOLDEN_PATH, build()), (FEATURES_GOLDEN_PATH, build_features())):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(body, separators=(",", ":")) + "\n")
+        written.append(path)
+    return written

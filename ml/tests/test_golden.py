@@ -2,7 +2,7 @@ import json
 
 import numpy as np
 
-from arythma_ml.golden import GOLDEN_PATH, build
+from arythma_ml.golden import FEATURES_GOLDEN_PATH, GOLDEN_PATH, build, build_features
 
 
 def test_committed_golden_matches_current_code():
@@ -15,3 +15,14 @@ def test_committed_golden_matches_current_code():
         assert (old["fn"], old["args"]) == (new["fn"], new["args"])
         np.testing.assert_allclose(old["input"], new["input"], rtol=1e-10, atol=1e-12)
         np.testing.assert_allclose(old["output"], new["output"], rtol=1e-9, atol=1e-10)
+
+
+def test_committed_feature_golden_matches_current_code():
+    committed = json.loads(FEATURES_GOLDEN_PATH.read_text())
+    fresh = json.loads(json.dumps(build_features()))
+    assert {k: v for k, v in committed.items() if k != "cases"} == {k: v for k, v in fresh.items() if k != "cases"}
+    for old, new in zip(committed["cases"], fresh["cases"], strict=True):
+        assert (old["fn"], old["name"], old.get("keys")) == (new["fn"], new["name"], new.get("keys"))
+        np.testing.assert_allclose(old["input"], new["input"], rtol=1e-10)
+        as_float = lambda xs: np.array([np.nan if v is None else v for v in xs], dtype=float)  # noqa: E731
+        np.testing.assert_allclose(as_float(old["output"]), as_float(new["output"]), rtol=1e-9, equal_nan=True)
