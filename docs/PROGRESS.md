@@ -193,3 +193,24 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 - PPG-DaLiA → verifikasi struktur pickle + threshold motion gate.
 - Threshold 7.6 (bersama pembimbing) → `assets/models/thresholds.json`.
 - `deepbeat.h5` untuk Tahap 8.
+
+## 2026-12-15 — DeepBeat 8.1, CinC 2017, baseline RR, model ECG v1
+
+**Task selesai:** 8.1, 7.2, 9.1, 9.4, 9.5, 9.6, 10.1, 10.4.
+
+**Yang dikerjakan:**
+- `deepbeat.h5` diunduh (hash dipin, layer diperiksa sebelum load), output dipetakan dari kode repo DeepBeat (ADR-017).
+- CinC 2017 diunduh ke `ml/data/cinc2017/`, lalu split dibuat (`ml/splits/cinc2017.json`).
+- Baseline RR dievaluasi: test F1 AF 0,316.
+- ECG CNN dilatih 38 epoch: test F1 AF 0,836, makro N/A/O 0,837.
+- Export float16 dipasang di `mobile/src/main/assets/models/ecg_cnn.{tflite,json}`.
+- Laporan: `ml/reports/ecg_eval.md`, `rr_baseline_vs_ecg_cnn.md`, `ecg_export_parity.json`. ADR-018.
+
+**Verifikasi:**
+- `./gradlew assembleDebug test spotlessCheck lint` lulus, termasuk `BundledModelTest`.
+- `pytest` 52 lulus.
+
+**Tertunda:**
+- [DEVICE ✓] ECG nyata dari jam → klasifikasi di HP (cek waktu inference di logcat `[ecg-model]`).
+- Evaluasi domain Watch4 (tahap validasi).
+- Evaluasi DeepBeat 8.3–8.4 menunggu data Synapse.
