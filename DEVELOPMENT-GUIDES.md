@@ -297,7 +297,7 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 - [ ] 10.4 `EcgClassifier` (LiteRT): input 30 s → 4 kelas + probabilitas.
 - [ ] 10.5 `EpisodeEngine`: window clean (gate ACC) → PPG → jika **k dari n** window terakhir AF (default 3/5, konfigurasi di DataStore) → kirim `request_ecg` ke jam (dengan cooldown, mis. maks 1×/30 menit) → hasil ECG menentukan status episode (`SUSPECTED`, `CONFIRMED_AF`, `NOT_AF`, `INCONCLUSIVE`).
 - [ ] 10.6 Inference di background (WorkManager/coroutine `Dispatchers.Default`); ukur waktu inference per window dan log.
-- [ ] 10.7 Unit test `EpisodeEngine` dengan skenario sintetis (AF berulang, noise, cooldown).
+- [x] 10.7 Unit test `EpisodeEngine` dengan skenario sintetis (AF berulang, noise, cooldown).
 
 **Selesai jika:** semua test lulus; [DEVICE ✓] demo end-to-end: monitoring → (simulasi/rekaman) PPG tidak teratur → notifikasi rekam ECG → hasil ECG tersimpan sebagai episode.
 
