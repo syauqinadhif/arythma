@@ -164,3 +164,32 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 - `pytest`: 12 lulus.
 
 **Catatan:** `t_ms` PPG/ACC di export bersifat nominal (awal batch + indeks / rate), karena timestamp per sampel tidak dikirim (ADR-010).
+
+## 2026-12-14 — Tahap 6–10 bagian tanpa data/device
+
+**Task selesai:** 6.5, 6.6, 7.1, 7.4, 7.5, 9.2, 9.3, 10.7. Sebagian: 6.3 (loader CinC & PPG-DaLiA; DeepBeat & MIMIC menunggu file), 6.4 (semua kecuali cutoff `bandpass_ppg`, ADR-011), 7.2/7.3 (kode & skrip siap, butuh data), 9.4–9.6 (skrip training/export siap, butuh CinC), 10.1/10.4 (loader + validasi metadata + `EcgClassifier` siap, belum ada model), 10.5 (engine selesai; konfigurasi DataStore menyusul di 11.6).
+
+**Yang dikerjakan:**
+- Python:
+  - `preprocess.py` (resample linear, Butterworth SOS zero-phase portabel, z-score, min-max, window, `preprocess_ecg`).
+  - `datasets/` (CinC 2017, PPG-DaLiA), `split.py` + `scripts/make_splits.py`.
+  - `features.py` (RR & motion), `rules.py` (AfRule, MotionGate, `fit_threshold` Youden), `ecg_rr.py` (NeuroKit2), `metrics.py`.
+  - `models/ecg_cnn.py` (ResNet-1D, 1,05 jt parameter), `augment.py`, `export.py`.
+  - Skrip `eval_rr_baseline_cinc.py`, `train_ecg_cnn.py`, `export_ecg_cnn.py`.
+- Golden: `ml/golden/preprocess.json` dan `features.json`, dengan tes basi di pytest.
+- Kotlin:
+  - `signal/Preprocess.kt`, `signal/Features.kt`, `inference/Rules.kt`, `EpisodeEngine`.
+  - `BatchAnalyzer` + `AnalysisPipeline` (batch → fitur → `window_result` → episode → `request_ecg`).
+  - `ModelMetadata` + `EcgClassifier` (LiteRT 1.4.2).
+- Paper DeepBeat (PMC7481177) dibaca: min-max [0,1], bandpass (cutoff tidak disebut), downsample ×4 128→32 Hz → ADR-011 diperbarui. ADR-015, ADR-016.
+
+**Verifikasi:**
+- `./gradlew assembleDebug test spotlessCheck lint` lulus, lint bersih.
+- Paritas golden Kotlin↔Python lulus (≤1e-4 relatif rentang untuk preprocessing, ≤1e-6 untuk fitur). Tes paritas terbukti gagal saat resample sengaja digeser.
+- `pytest`: 50 lulus, termasuk training 1 epoch + export TFLite float32/float16/int8 pada data sintetis kecil.
+
+**Tertunda:**
+- Data CinC 2017 → `make_splits.py`, `eval_rr_baseline_cinc.py`, `train_ecg_cnn.py` (Colab/CPU), `export_ecg_cnn.py`.
+- PPG-DaLiA → verifikasi struktur pickle + threshold motion gate.
+- Threshold 7.6 (bersama pembimbing) → `assets/models/thresholds.json`.
+- `deepbeat.h5` untuk Tahap 8.
