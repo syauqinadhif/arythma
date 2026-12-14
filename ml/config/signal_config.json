@@ -1,0 +1,9 @@
+{
+  "PPG_HZ": 25,
+  "ACC_HZ": 25,
+  "ECG_HZ": 500,
+  "DEEPBEAT_HZ": 32,
+  "DEEPBEAT_WINDOW_S": 25,
+  "CINC_ECG_HZ": 300,
+  "ECG_WINDOW_S": 30
+}
