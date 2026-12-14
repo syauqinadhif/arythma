@@ -6,6 +6,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.arythma.mobile.settings.SettingsRepository
 import com.arythma.shared.log.ArLog
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -18,11 +19,14 @@ class RetentionWorker(context: Context, params: WorkerParameters) : CoroutineWor
     @InstallIn(SingletonComponent::class)
     interface Deps {
         fun repository(): RecordingRepository
+
+        fun settings(): SettingsRepository
     }
 
     override suspend fun doWork(): Result {
-        val repository = EntryPointAccessors.fromApplication(applicationContext, Deps::class.java).repository()
-        val deleted = repository.applyRetention(System.currentTimeMillis())
+        val deps = EntryPointAccessors.fromApplication(applicationContext, Deps::class.java)
+        val days = deps.settings().current().retentionDays
+        val deleted = deps.repository().applyRetention(System.currentTimeMillis(), RetentionPolicy(days))
         ArLog.i("retention", "deleted $deleted raw batches")
         return Result.success()
     }
