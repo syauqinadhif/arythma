@@ -15,6 +15,7 @@ import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import com.arythma.wear.R
+import com.arythma.wear.recording.EngineState
 import com.arythma.wear.sensor.ConnectionState
 import com.arythma.wear.sensor.FailureReason
 import com.arythma.wear.sensor.SensorError
@@ -23,10 +24,15 @@ import com.arythma.wear.sensor.SensorError
 fun SensorDebugScreen(
     connection: ConnectionState,
     ui: SensorDebugUiState,
+    recording: EngineState?,
+    pendingCount: Int,
+    recordingError: SensorError?,
     permissionsGranted: Boolean,
     onRequestPermissions: () -> Unit,
     onResolve: () -> Unit,
-    onToggle: () -> Unit
+    onToggle: () -> Unit,
+    onToggleRecording: () -> Unit,
+    onRecordEcg: () -> Unit
 ) {
     ScalingLazyColumn(
         modifier = Modifier.fillMaxWidth(),
@@ -42,9 +48,23 @@ fun SensorDebugScreen(
             item { ActionChip(R.string.action_grant_permission, onRequestPermissions) }
         }
         if (connection is ConnectionState.Connected && permissionsGranted) {
-            item { ActionChip(if (ui.running) R.string.action_stop else R.string.action_start, onToggle) }
+            item {
+                ActionChip(
+                    if (recording != null) R.string.action_record_stop else R.string.action_record_start,
+                    onToggleRecording
+                )
+            }
+            item { ActionChip(R.string.action_record_ecg, onRecordEcg) }
+            if (recording == null) {
+                item { ActionChip(if (ui.running) R.string.action_stop else R.string.action_start, onToggle) }
+            }
         }
-        ui.error?.let { error -> item { Centered(text = stringResource(errorLabel(error)), color = true) } }
+        item {
+            Centered(text = stringResource(R.string.recording_state, recording?.name ?: "-", pendingCount))
+        }
+        (ui.error ?: recordingError)?.let { error ->
+            item { Centered(text = stringResource(errorLabel(error)), color = true) }
+        }
 
         item {
             Centered(

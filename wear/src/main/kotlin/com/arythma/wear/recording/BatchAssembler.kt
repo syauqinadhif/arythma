@@ -24,6 +24,7 @@ class BatchAssembler(
     private val expectedStreams: Set<Stream> = Stream.entries.toSet()
 ) {
     private val pending = TreeMap<Long, WindowBuffer>()
+    private val pauses = ArrayList<LongRange>()
     private val latest = HashMap<Stream, Long>()
     private var nextSeq = 0L
     private var nextWindow = 0L
@@ -44,6 +45,11 @@ class BatchAssembler(
     fun addHeartRate(samples: List<HeartRateSample>): List<SensorBatch> {
         samples.forEach { s -> put(Stream.HR, s.timestampMs) { it.hr += s } }
         return closeReady()
+    }
+
+    /** Marks [fromMs, toMs) as a deliberate pause (e.g. continuous trackers stopped for an ECG). */
+    fun notePause(fromMs: Long, toMs: Long) {
+        if (toMs > fromMs) pauses += fromMs until toMs
     }
 
     fun flush(): List<SensorBatch> {
@@ -98,6 +104,9 @@ class BatchAssembler(
                 flags = flags or stream.gapFlag
             }
         }
+        val windowEnd = windowEnd(index)
+        if (pauses.any { it.first < windowEnd && it.last >= start }) flags = flags or SensorBatch.FLAG_PAUSED_FOR_ECG
+        pauses.removeAll { it.last < windowEnd }
 
         val ibiMs = ArrayList<Int>()
         val ibiStatus = ArrayList<Int>()

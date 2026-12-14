@@ -12,11 +12,16 @@ object SensorPermissions {
         "com.samsung.android.hardware.sensormanager.permission.READ_ADDITIONAL_HEALTH_DATA"
 
     val required: Array<String>
-        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            arrayOf(READ_HEART_RATE, READ_ADDITIONAL_HEALTH_DATA, Manifest.permission.ACTIVITY_RECOGNITION)
-        } else {
-            arrayOf(Manifest.permission.BODY_SENSORS, Manifest.permission.ACTIVITY_RECOGNITION)
-        }
+        get() = buildList {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                add(READ_HEART_RATE)
+                add(READ_ADDITIONAL_HEALTH_DATA)
+            } else {
+                add(Manifest.permission.BODY_SENSORS)
+            }
+            add(Manifest.permission.ACTIVITY_RECOGNITION)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+        }.toTypedArray()
 
     fun missing(context: Context): List<String> =
         required.filter { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }

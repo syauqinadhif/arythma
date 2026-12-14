@@ -21,4 +21,25 @@
     <string name="row_ppg">PPG %1$s (st %2$s) · %3$.1f Hz</string>
     <string name="row_acc">ACC %1$s · %2$.1f Hz</string>
     <string name="row_hr">HR %1$s (st %2$s) IBI %3$s · %4$.1f Hz</string>
+
+    <string name="recording_channel">Perekaman sensor</string>
+    <string name="recording_title">Arythma merekam</string>
+    <string name="recording_text">PPG dan gerakan sedang direkam untuk penelitian</string>
+    <string name="action_record_start">Rekam di latar</string>
+    <string name="action_record_stop">Hentikan rekaman</string>
+    <string name="action_record_ecg">Rekam ECG</string>
+    <string name="recording_state">Rekaman: %1$s · antrean %2$d</string>
+
+    <string name="ecg_instruction">Duduk tenang, letakkan lengan di meja, lalu tekan Mulai.</string>
+    <string name="ecg_start">Mulai</string>
+    <string name="ecg_preparing">Menyiapkan sensor…</string>
+    <string name="ecg_touch_button">Sentuhkan ujung jari ke tombol atas</string>
+    <string name="ecg_hold_still">Tahan jari dan jangan bergerak</string>
+    <string name="ecg_seconds_left">%1$d detik</string>
+    <string name="ecg_saved">Rekaman ECG tersimpan dan akan dikirim ke HP.</string>
+    <string name="ecg_done">Selesai</string>
+    <string name="ecg_retry">Ulangi</string>
+    <string name="ecg_failed_no_contact">Jari tidak terdeteksi di tombol atas.</string>
+    <string name="ecg_failed_interrupted">Rekaman terputus sebelum 30 detik.</string>
+    <string name="ecg_failed_sensor">Sensor ECG tidak tersedia.</string>
 </resources>

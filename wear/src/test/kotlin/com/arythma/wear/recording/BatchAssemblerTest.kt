@@ -170,4 +170,19 @@ class BatchAssemblerTest {
     fun flushOnEmptyAssemblerReturnsNothing() {
         assertTrue(assembler().flush().isEmpty())
     }
+
+    @Test
+    fun windowOverlappingPauseIsFlaggedAndOthersAreNot() {
+        val a = assembler(Stream.PPG)
+        val all = a.addPpg(ppg(0, 10_000)).toMutableList()
+        a.notePause(origin + 10_000, origin + 40_000)
+        all += a.addPpg(ppg(40_000, 61_000))
+        all += a.flush()
+
+        assertEquals(3, all.size)
+        assertEquals(
+            listOf(true, true, false),
+            all.map { it.flags and SensorBatch.FLAG_PAUSED_FOR_ECG != 0 }
+        )
+    }
 }

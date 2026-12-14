@@ -1,5 +1,6 @@
 package com.arythma.wear
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -17,6 +18,7 @@ import androidx.wear.compose.material.MaterialTheme
 import com.arythma.shared.log.ArLog
 import com.arythma.wear.debug.SensorDebugScreen
 import com.arythma.wear.debug.SensorDebugViewModel
+import com.arythma.wear.ecg.EcgActivity
 import com.arythma.wear.sensor.SensorPermissions
 
 class MainActivity : ComponentActivity() {
@@ -28,6 +30,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val connection by viewModel.connection.collectAsStateWithLifecycle()
             val ui by viewModel.ui.collectAsStateWithLifecycle()
+            val recording by viewModel.recordingState.collectAsStateWithLifecycle()
+            val pending by viewModel.pendingCount.collectAsStateWithLifecycle()
+            val recordingError by viewModel.recordingError.collectAsStateWithLifecycle()
             var granted by remember { mutableStateOf(SensorPermissions.missing(this).isEmpty()) }
             val launcher = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestMultiplePermissions()
@@ -51,10 +56,15 @@ class MainActivity : ComponentActivity() {
                 SensorDebugScreen(
                     connection = connection,
                     ui = ui,
+                    recording = recording,
+                    pendingCount = pending,
+                    recordingError = recordingError,
                     permissionsGranted = granted,
                     onRequestPermissions = { launcher.launch(SensorPermissions.required) },
                     onResolve = { viewModel.resolve(this) },
-                    onToggle = viewModel::toggle
+                    onToggle = viewModel::toggle,
+                    onToggleRecording = viewModel::toggleBackgroundRecording,
+                    onRecordEcg = { startActivity(Intent(this, EcgActivity::class.java)) }
                 )
             }
         }

@@ -58,6 +58,7 @@ class HealthServiceConnector(context: Context) {
         }
     }
 
+    @Synchronized
     fun connect() {
         if (_state.value is ConnectionState.Connecting || _state.value is ConnectionState.Connected) return
         _state.value = ConnectionState.Connecting

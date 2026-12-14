@@ -5,9 +5,12 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.arythma.shared.log.ArLog
+import com.arythma.shared.protocol.MonitoringScheme
+import com.arythma.wear.graph
+import com.arythma.wear.recording.EngineState
+import com.arythma.wear.recording.RecordingService
 import com.arythma.wear.sensor.AccSample
 import com.arythma.wear.sensor.ConnectionState
-import com.arythma.wear.sensor.HealthServiceConnector
 import com.arythma.wear.sensor.HeartRateSample
 import com.arythma.wear.sensor.PpgSample
 import com.arythma.wear.sensor.SampleRateEstimator
@@ -18,13 +21,18 @@ import com.arythma.wear.sensor.heartRateIbiFlow
 import com.arythma.wear.sensor.ppgGreenFlow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -40,8 +48,16 @@ data class SensorDebugUiState(
 )
 
 class SensorDebugViewModel(application: Application) : AndroidViewModel(application) {
-    private val connector = HealthServiceConnector(application)
+    private val graph = application.graph
+    private val connector = graph.connector
     val connection: StateFlow<ConnectionState> = connector.state
+    val pendingCount: StateFlow<Int> = graph.pendingCount
+    val recordingError: StateFlow<SensorError?> = graph.lastRecordingError
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val recordingState: StateFlow<EngineState?> = graph.activeEngine
+        .flatMapLatest { engine -> engine?.state ?: flowOf(null) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _ui = MutableStateFlow(SensorDebugUiState())
     val ui: StateFlow<SensorDebugUiState> = _ui.asStateFlow()
@@ -56,6 +72,16 @@ class SensorDebugViewModel(application: Application) : AndroidViewModel(applicat
     fun resolve(activity: Activity) = connector.resolve(activity)
 
     fun toggle() = if (session?.isActive == true) stop() else start()
+
+    fun toggleBackgroundRecording() {
+        val app = getApplication<Application>()
+        if (graph.activeEngine.value != null) {
+            RecordingService.stop(app)
+        } else {
+            stop()
+            RecordingService.start(app, MonitoringScheme.CONTINUOUS)
+        }
+    }
 
     private fun start() {
         listOf(ppgRate, accRate, hrRate).forEach { it.clear() }
@@ -138,7 +164,6 @@ class SensorDebugViewModel(application: Application) : AndroidViewModel(applicat
 
     override fun onCleared() {
         stop()
-        connector.disconnect()
     }
 
     private companion object {
