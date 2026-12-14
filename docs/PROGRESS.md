@@ -73,3 +73,20 @@ Log progres. Satu entri per task/kelompok task, terbaru di bawah.
 **Temuan:** zip tidak berisi sample app atau API reference offline (hanya link). 0B.14 butuh user men-download sample app dari situs Samsung. Tipe data `.aar` cocok dengan protokol v1.
 
 **Status device:** HP terdeteksi lewat USB tapi `unauthorized`; jam belum tersambung (Debug over Wi-Fi "Unavailable").
+
+## 2026-12-14 — Tahap 0B: device tersambung, sample SDK, install Tahap 1
+
+**Device (`adb devices`):**
+- HP: Galaxy A23 `SM-A235F`, Android 14, USB, serial `RR8TB05X45J`.
+- Jam: Galaxy Watch4 Classic `SM-R890`, Android 11 / API 30, build `R890XXU1EVA8`, Wi-Fi `192.168.1.3:5555` (ditemukan lewat `adb mdns services`).
+
+**Sample SDK:** `ECGMonitor.zip` dan `HRTracker.zip` di-extract ke `docs/vendor/samsung-health-sensor-sdk/samples/` (tidak di-commit). `.aar` di dalamnya identik (SHA-256 sama) dengan `.aar` di zip SDK. Kode sample discan: tidak ada panggilan jaringan/exec.
+
+**0B.14 [AGENT]:** HRTracker di-build dengan Gradle 8.14.3 lokal (bukan `gradle-wrapper.jar` dari zip) dan ter-install ke jam. Koneksi ke Health Tracking Service **gagal**:
+```
+HealthTrackingConnector: packageInfo version : 110009001 min health version required :160503000
+ConnectionManager: Could not connect to Health Tracking Service
+```
+Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: firmware jam lama (0B.6 belum dilakukan). → **0B.6 dan 0B.14 [HUMAN] belum selesai.**
+
+**Tahap 1 di device:** `:wear:installDebug` (jam) dan `:mobile:installDebug` (HP) berhasil; log `Arythma: [wear] app started` dan `[mobile] app started`, tanpa crash. [DEVICE ✓] menunggu konfirmasi visual user.
