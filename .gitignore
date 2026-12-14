@@ -1,0 +1,50 @@
+# OS / editor
+.DS_Store
+.idea/
+*.iml
+.vscode/
+!.vscode/extensions.json
+
+# Gradle / Android
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing
+*.keystore
+*.jks
+keystore.properties
+
+# Samsung Health Sensor SDK (licensed, download manually — see README)
+*.aar
+docs/vendor/samsung-health-sensor-sdk/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# ML data & models
+ml/data/
+ml/models/*
+!ml/models/*.tflite
+ml/models/*.h5
+
+# Subject / recording exports
+*.csv
+!ml/golden/**/*.csv
+exports/
+
+# graphify
+graphify-out/
