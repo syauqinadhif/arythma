@@ -16,7 +16,8 @@ class SensorBatch(
     @ProtoNumber(6) @ProtoPacked val accY: IntArray = IntArray(0),
     @ProtoNumber(7) @ProtoPacked val accZ: IntArray = IntArray(0),
     @ProtoNumber(8) @ProtoPacked val ibiMs: IntArray = IntArray(0),
-    @ProtoNumber(9) val flags: Int = 0
+    @ProtoNumber(9) val flags: Int = 0,
+    @ProtoNumber(10) @ProtoPacked val ibiStatus: IntArray = IntArray(0)
 ) {
     companion object {
         const val FLAG_PPG_GAP = 1 shl 0
