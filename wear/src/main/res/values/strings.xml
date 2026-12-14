@@ -1,4 +1,24 @@
 <resources>
     <string name="app_name">Arythma</string>
-    <string name="hello">Hello Arythma</string>
+
+    <string name="conn_disconnected">Belum terhubung</string>
+    <string name="conn_connecting">Menghubungkan…</string>
+    <string name="conn_connected">Terhubung · PPG %1$s</string>
+    <string name="conn_platform_missing">Health Platform belum terpasang</string>
+    <string name="conn_platform_outdated">Health Platform perlu diperbarui</string>
+    <string name="conn_failed">Gagal terhubung ke layanan sensor</string>
+
+    <string name="action_update_platform">Perbarui Health Platform</string>
+    <string name="action_grant_permission">Izinkan akses sensor</string>
+    <string name="action_start">Mulai</string>
+    <string name="action_stop">Berhenti</string>
+
+    <string name="err_permission">Izin sensor ditolak</string>
+    <string name="err_sdk_policy">Aktifkan Developer Mode di Health Sensor Service</string>
+    <string name="err_unsupported">Sensor tidak didukung jam ini</string>
+    <string name="err_unavailable">Sensor tidak tersedia</string>
+
+    <string name="row_ppg">PPG %1$s (st %2$s) · %3$.1f Hz</string>
+    <string name="row_acc">ACC %1$s · %2$.1f Hz</string>
+    <string name="row_hr">HR %1$s (st %2$s) IBI %3$s · %4$.1f Hz</string>
 </resources>
