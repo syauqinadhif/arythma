@@ -185,7 +185,7 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 - [ ] 3.1 `RecordingService`: foreground service `foregroundServiceType="health"` + notifikasi + Ongoing Activity; start/stop dari UI dan (nanti) dari perintah HP.
 - [x] 3.2 `RingBuffer`/`BatchAssembler`: kumpulkan PPG, ACC, IBI per **30 detik** → `SensorBatch` (dengan `seq`, `sessionId`, timestamp awal, flag sampel hilang).
-- [ ] 3.3 Penyimpanan sementara di jam (file kecil/Room) untuk batch yang belum terkirim; hapus setelah HP konfirmasi.
+- [x] 3.3 Penyimpanan sementara di jam (file kecil/Room) untuk batch yang belum terkirim; hapus setelah HP konfirmasi.
 - [x] 3.4 Skema monitoring: `CONTINUOUS` dan `INTERVAL(onMin, offMin)` (default 2/8).
 - [ ] 3.5 Layar ECG: instruksi "tempelkan jari ke tombol atas", progress 30 detik, indikator lead-off; **pause tracker continuous selama ECG**, lanjutkan setelahnya.
 - [ ] 3.6 `EcgRecording` disimpan lokal sampai terkirim.

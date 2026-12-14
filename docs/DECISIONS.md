@@ -147,3 +147,14 @@ Sumber: sample `HRTracker` + `ECGMonitor` (SDK 1.4.1), API reference online (`He
 Repo `AshleyLab/deepbeat` hanya berisi bobot `.h5`, `utils.py` (fungsi metrik), dan notebook evaluasi yang memuat `test.npz` yang **sudah** diproses (`signal`, `qa_label`, `rhythm`, `parameters` = timestamp/stream/ID). Tidak ada kode filter, resampling, atau normalisasi. Parameter `bandpass_ppg` dan normalisasi (task 6.4 / 8.2) harus diambil dari paper DeepBeat (Torres-Soto & Ashley, npj Digital Medicine 2020) atau dikonfirmasi ke penulis; jangan ditebak.
 
 Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, predictions_r)`; kelas ritme `argmax` dengan indeks 1 = AF; kualitas "excellent" = indeks 2 pada output QA. Metrik dilaporkan sebagai rata-rata tertimbang per individu (TPR/TNR/FPR/FNR) plus PPV/NPV/F1 per episode.
+
+## ADR-012 — Perekaman di jam (Tahap 3) (2026-12-14)
+
+- **`RecordingEngine`** (pure, dites dengan waktu virtual) menjalankan jadwal: periode on → buka 3 tracker continuous → `BatchAssembler` → `PendingStore`. Akhir periode on: **`flush()` tracker dulu, baru unset listener**, karena dokumen Samsung: "If a watch's display is off, Health Platform provides batched tracking data. flush() gives the collected data instantly." Penghentian flow memakai `close()` channel (bukan cancel) supaya sampel yang sudah diterima tetap diproses.
+- **Interval:** di akhir periode on, window yang tersisa langsung di-flush (periode berikutnya mulai di batas window 30 s yang baru, karena on/off dalam menit utuh).
+- **Jeda ECG (`pauseFor`)**: tracker continuous di-flush + dihentikan sebelum ECG ("During on-demand tracker type data measurement, tracking a continuous tracker type can give invalid values"), interval jeda dicatat ke `BatchAssembler.notePause` → window yang tumpang tindih diberi `FLAG_PAUSED_FOR_ECG`. Window yang sedang berjalan **tidak** di-flush saat jeda, supaya sisa window setelah ECG tidak terbuang. Jeda maksimum 3 menit.
+- **Stop** lewat pesan ke engine (graceful), bukan cancel; cancel tetap mem-flush assembler di `finally`.
+- **`RecordingService`**: foreground service `health` (tipe diteruskan hanya di API 34+), notifikasi + Ongoing Activity, `START_NOT_STICKY` (restart otomatis setelah proses mati butuh konfigurasi yang disimpan — belum ada). `originMs = System.currentTimeMillis()` → bergantung pada asumsi timestamp SDK = epoch ms (cek di 2.8). Tidak memakai wakelock.
+- **`WearGraph`**: satu `HealthServiceConnector`, `PendingStore`, dan engine aktif per proses; koneksi dibuka di `Application.onCreate`.
+- **ECG**: `EcgActivity` (on-demand tracker harus foreground). 30 s dihitung **mulai kontak elektroda pertama** (`LEAD_OFF == 0`), lead-off dicatat per sampel, hanya rekaman lengkap 15.000 sampel yang disimpan; batas tunggu 90 s. Saturasi (`MAX/MIN_THRESHOLD_MV`) belum dipakai.
+- `POST_NOTIFICATIONS` diminta di API 33+.

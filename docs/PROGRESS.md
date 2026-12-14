@@ -118,3 +118,18 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 **Temuan:** repo DeepBeat tidak berisi kode preprocessing (ADR-011) → 6.4 `bandpass_ppg` ditunda sampai parameter dari paper dipastikan.
 
 **Tertunda:** asumsi timestamp SDK = epoch ms dicek di 2.8; `BatchAssembler` belum dipakai service (3.1).
+
+## 2026-12-14 — Tahap 3: perekaman di jam (kode)
+
+**Task:** 3.3, 3.4 selesai (JVM test). 3.1, 3.5, 3.6 kode selesai, menunggu uji di jam.
+
+**Yang dikerjakan:**
+- `MonitoringSchedule` (continuous / interval, default 2/8), `FileQueue` + `PendingStore` (atomik, urut, batas 200 MB, evict terlama).
+- `TrackerStream` (flush + stop tanpa kehilangan data), `ContinuousSession`, `RecordingEngine` (jadwal, flush, jeda ECG, stop graceful), `BatchAssembler.notePause`.
+- `RecordingService` (foreground `health`, notifikasi, Ongoing Activity), `WearGraph`.
+- `EcgCapture`, `EcgRecorder`, `EcgViewModel`, `EcgActivity` (instruksi, progres 30 s, indikator kontak).
+- Layar debug: tombol rekam di latar / hentikan, Rekam ECG, status engine + jumlah antrean. ADR-012.
+
+**Verifikasi:** `./gradlew assembleDebug test spotlessCheck lint` lulus; 49 tes JVM (baru: `MonitoringScheduleTest` 7, `PendingStoreTest` 7, `RecordingEngineTest` 5, `EcgCaptureTest` 5, `BatchAssemblerTest` +1).
+
+**Tertunda [DEVICE ✓]:** rekaman 1 jam layar mati → ±120 batch berurutan (cek antrean di layar debug / logcat `[recording] batch seq=`); satu ECG ±15.000 sampel.
