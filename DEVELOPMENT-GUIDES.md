@@ -227,7 +227,7 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Tujuan:** lingkungan Python dan pipeline data yang dapat diulang.
 
-- [ ] 6.1 `ml/requirements.txt`, struktur `ml/src/arythma_ml/`, `pytest` jalan.
+- [x] 6.1 `ml/requirements.txt`, struktur `ml/src/arythma_ml/`, `pytest` jalan.
 - [ ] 6.2 [HUMAN] Download dataset ke `ml/data/` (jangan di-commit):
   - **PhysioNet/CinC Challenge 2017** (ECG single-lead, 300 Hz, label N/A/O/~). Pakai label versi revisi terbaru.
   - **DeepBeat** repo (`github.com/AshleyLab/deepbeat`, berisi `deepbeat.h5`) + data di **Synapse syn21985690** (butuh akun & persetujuan penggunaan non-komersial).

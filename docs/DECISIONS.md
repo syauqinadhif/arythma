@@ -70,3 +70,11 @@ Kandidat `compileSdk` untuk Tahap 1: **36** (platform tertinggi yang terpasang).
 | Samsung Health Sensor SDK | Lisensi Samsung, tidak didistribusikan di repo | `wear/` |
 
 **Belum diputuskan:** lisensi repo ini. Repo sudah publik tanpa file `LICENSE`. Kalau kode/bobot turunan DeepBeat (GPL-3.0) masuk ke repo, lisensi repo perlu kompatibel dengan GPL-3.0.
+
+## ADR-007 — Environment ML (2026-12-14)
+
+- Python 3.11 (`ml/.venv`), paket `arythma_ml` di `ml/src/` di-install editable lewat `-e .` di `requirements.txt`.
+- TensorFlow `~=2.18.0` + `tf_keras ~=2.18.0` (untuk memuat `deepbeat.h5` format Keras 2). TF 2.18 mensyaratkan NumPy < 2.1, jadi NumPy dikunci `<2.1` (terpasang 2.0.2).
+- **SciPy dikunci `>=1.16.3,<1.17`**: wheel SciPy 1.15.3 gagal di-`dlopen` di macOS 27 (`section '__DATA/__thread_bss' has a zero-fill section type, but offset field is not zero`). 1.16.3 berjalan normal.
+- Terpasang (diverifikasi import): TF 2.18.1, tf_keras 2.18.0, NumPy 2.0.2, SciPy 1.16.3, scikit-learn 1.6.1, pandas 2.3.3, NeuroKit2 0.2.13, wfdb 4.3.1.
+- `tests/test_signal_config.py` membaca `SignalConfig.kt` dan membandingkan semua `const val` berangka dengan `signal_config.json` (pasangan dari `SignalConfigTest` di Kotlin).

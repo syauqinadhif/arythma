@@ -53,3 +53,15 @@ Log progres. Satu entri per task/kelompok task, terbaru di bawah.
 - [DEVICE ✓] Tahap 1: install kedua app ke jam & HP (butuh Tahap 0B selesai).
 - Tipe array PPG/ACC/ECG di protokol diverifikasi di task 2.8.
 - Lisensi repo belum dipilih (ADR-006).
+
+## 2026-12-14 — Tahap 6.1: Setup ML
+
+**Task:** 6.1
+
+**Yang dikerjakan:** `ml/requirements.txt`, `ml/pyproject.toml` (paket `arythma_ml`, konfigurasi pytest), `ml/src/arythma_ml/config.py` (loader `signal_config.json`, `SEED = 42`), `ml/tests/test_signal_config.py`, folder `notebooks/`, `scripts/`, `golden/`.
+
+**Verifikasi:** `cd ml && python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pytest` → 3 passed. Import semua paket + satu operasi TF berhasil.
+
+**Catatan:** SciPy 1.15 tidak bisa di-load di macOS 27, dikunci ke 1.16.3 (ADR-007).
+
+**Tertunda:** 6.2 download dataset [HUMAN]; `adb devices` masih kosong (0B.2–0B.10 belum).
