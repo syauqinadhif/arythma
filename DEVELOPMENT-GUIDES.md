@@ -246,10 +246,10 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Tujuan:** alur end-to-end jalan **sebelum** ada model ML, sekaligus jadi pembanding.
 
-- [ ] 7.1 Python: `rr_irregularity_features(ibi_ms)` → RMSSD, CoV, sample entropy, dll.; `af_rule(features, thresholds)`.
+- [x] 7.1 Python: `rr_irregularity_features(ibi_ms)` → RMSSD, CoV, sample entropy, dll.; `af_rule(features, thresholds)`.
 - [ ] 7.2 Python: deteksi R-peak ECG dengan NeuroKit2 → fitur RR → `af_rule`. Evaluasi di split test CinC 2017.
 - [ ] 7.3 Python: fitur motion gate dari ACC: magnitude `sqrt(x²+y²+z²)`, std per window, energi pita frekuensi; `is_clean(window)` berbasis threshold. Tentukan threshold awal dari PPG-DaLiA.
-- [ ] 7.4 Kotlin (`mobile/.../signal/` & `.../inference/`): port fitur RR, `af_rule`, dan motion gate; tes paritas memakai golden.
+- [x] 7.4 Kotlin (`mobile/.../signal/` & `.../inference/`): port fitur RR, `af_rule`, dan motion gate; tes paritas memakai golden.
 - [ ] 7.5 Sambungkan ke pipeline HP: batch masuk → gate → aturan IBI → simpan `WindowResult` → episode sederhana.
 - [ ] 7.6 [HUMAN] Tetapkan threshold awal bersama pembimbing (catat di `DECISIONS.md`).
 
