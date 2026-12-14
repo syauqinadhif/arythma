@@ -1,19 +1,144 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <string name="app_name">Arythma</string>
     <string name="disclaimer">Prototipe penelitian untuk skrining irama jantung. Bukan alat diagnosis.</string>
+    <string name="screening_note">Hasil skrining penelitian, bukan diagnosis. Diskusikan hasil apa pun dengan dokter Anda.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="nav_ecg">ECG</string>
+    <string name="nav_settings">Pengaturan</string>
+    <string name="back">Kembali</string>
+
+    <!-- Onboarding -->
+    <string name="onb_welcome_title">Selamat datang di Arythma</string>
+    <string name="onb_welcome_body">Arythma memantau irama jantung lewat Galaxy Watch untuk membantu penelitian pencegahan stroke berulang. Jam merekam denyut (PPG) dan gerakan secara berkala, lalu HP menganalisisnya.</string>
+    <string name="onb_how_title">Cara kerjanya</string>
+    <string name="onb_how_1">Pakai jam dengan pas di pergelangan, sedikit di atas tulang.</string>
+    <string name="onb_how_2">Bila irama tampak tidak teratur beberapa kali, jam akan bergetar dan meminta Anda merekam ECG 30 detik.</string>
+    <string name="onb_how_3">Saat merekam ECG, duduk diam dan letakkan ujung jari di tombol atas jam.</string>
+    <string name="onb_how_4">Semua data tersimpan hanya di HP ini dan tidak dikirim ke internet.</string>
+    <string name="onb_disclaimer_title">Penting dibaca</string>
+    <string name="onb_disclaimer_body">Arythma adalah alat skrining untuk penelitian, bukan alat diagnosis dan tidak menggantikan pemeriksaan dokter. Hasil \"normal\" tidak menjamin jantung Anda sehat, dan hasil \"tidak teratur\" belum tentu berarti penyakit.</string>
+    <string name="onb_emergency">Jika Anda mengalami gejala seperti nyeri dada, sesak napas, pingsan, wajah mencong, lengan lemah, atau bicara pelo, segera hubungi IGD / 119. Jangan menunggu hasil aplikasi.</string>
+    <string name="onb_agree">Saya mengerti bahwa Arythma bukan alat diagnosis</string>
+    <string name="onb_next">Lanjut</string>
+    <string name="onb_start">Mulai menggunakan</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Ringkasan hari ini</string>
     <string name="watch_title">Jam</string>
-    <string name="watch_no_status">Belum ada status dari jam.</string>
-    <string name="watch_state">Status: %1$s · baterai %2$d%%</string>
-    <string name="watch_pending">Antrean di jam: %1$d item</string>
+    <string name="watch_no_status">Belum ada kabar dari jam. Buka aplikasi Arythma di jam dan pastikan Bluetooth tersambung.</string>
+    <string name="watch_state_idle">Tidak merekam</string>
+    <string name="watch_state_monitoring">Sedang memantau</string>
+    <string name="watch_state_ecg">Sedang merekam ECG</string>
+    <string name="watch_state_error">Ada masalah sensor</string>
+    <string name="watch_battery">Baterai %1$d%%</string>
+    <string name="watch_pending">%1$d data menunggu dikirim</string>
     <string name="watch_error">Error sensor: %1$s</string>
-    <string name="watch_updated">Diperbarui %1$s</string>
+    <string name="watch_updated">Kabar terakhir %1$s</string>
+    <string name="watch_stale">Status mungkin sudah lama (lebih dari 15 menit).</string>
+    <string name="start_monitoring">Mulai pemantauan</string>
+    <string name="stop_monitoring">Hentikan</string>
+    <string name="request_ecg">Rekam ECG sekarang</string>
+    <string name="scheme_continuous_label">Mode: terus-menerus</string>
+    <string name="scheme_interval_label">Mode: berkala (%1$d mnt rekam, %2$d mnt jeda)</string>
+    <string name="today_title">Analisis irama hari ini</string>
+    <string name="today_windows">Potongan data dianalisis</string>
+    <string name="today_clean">Cukup tenang untuk dinilai</string>
+    <string name="today_irregular">Tampak tidak teratur</string>
+    <string name="today_share">%1$d%% dari potongan yang dinilai tampak tidak teratur (perkiraan skrining).</string>
+    <string name="today_not_scored">Analisis irama belum aktif: ambang penelitian belum ditetapkan. Data tetap disimpan.</string>
+    <string name="today_empty">Belum ada data hari ini.</string>
+    <string name="latest_episode">Kejadian terakhir</string>
+    <string name="no_episode">Belum ada kejadian tercatat.</string>
+    <string name="command_sent">Perintah terkirim ke jam.</string>
+    <string name="command_no_watch">Jam tidak terjangkau. Pastikan aplikasi Arythma terpasang di jam dan Bluetooth tersambung.</string>
+    <string name="command_failed">Gagal mengirim perintah.</string>
+    <string name="call_doctor">Hubungi %1$s</string>
+    <string name="doctor_default">dokter</string>
+
+    <!-- Status -->
+    <string name="status_suspected">Dicurigai · menunggu ECG</string>
+    <string name="status_af_pattern">ECG menunjukkan pola AF</string>
+    <string name="status_no_af">ECG tidak menunjukkan pola AF</string>
+    <string name="status_inconclusive">Tidak dapat disimpulkan</string>
+    <string name="status_suspected_explain">Irama dari sensor denyut tampak tidak teratur beberapa kali. Rekam ECG di jam agar dapat dicek.</string>
+    <string name="status_af_pattern_explain">Model skrining membaca pola fibrilasi atrium (AF) pada rekaman ECG. Tunjukkan rekaman ini ke dokter untuk dipastikan.</string>
+    <string name="status_no_af_explain">Model skrining tidak membaca pola AF pada rekaman ECG. Tetap periksa ke dokter bila ada keluhan.</string>
+    <string name="status_inconclusive_explain">ECG tidak direkam, terlalu berderau, atau tidak dapat dinilai.</string>
+
+    <!-- History -->
+    <string name="history_title">Riwayat kejadian</string>
+    <string name="history_empty">Belum ada kejadian. Kejadian tercatat saat irama tampak tidak teratur berulang kali.</string>
+    <string name="episode_title">Detail kejadian</string>
+    <string name="episode_time">Waktu</string>
+    <string name="episode_duration">Durasi irama tidak teratur</string>
+    <string name="episode_activity">Aktivitas</string>
+    <string name="episode_activity_unknown">Belum diketahui</string>
+    <string name="episode_ecg">Rekaman ECG</string>
+    <string name="episode_ecg_none">Tidak ada ECG untuk kejadian ini.</string>
+    <string name="episode_open_ecg">Lihat ECG</string>
+    <string name="episode_ecg_confidence">Keyakinan model: %1$d%%</string>
+
+    <!-- ECG -->
+    <string name="ecg_list_title">Rekaman ECG</string>
+    <string name="ecg_list_empty">Belum ada rekaman ECG. Rekam dari jam lewat tombol \"Rekam ECG\".</string>
+    <string name="ecg_row_detail">%1$d detik · kontak terputus %2$d%%</string>
+    <string name="ecg_viewer_title">ECG %1$s</string>
+    <string name="ecg_paper_note">25 mm/dtk · 10 mm/mV · difilter 0,5–40 Hz · 1 kotak besar = 0,2 dtk</string>
+    <string name="ecg_zoom_in">Perbesar</string>
+    <string name="ecg_zoom_out">Perkecil</string>
+    <string name="ecg_result">Hasil model skrining</string>
+    <string name="ecg_result_unavailable">Model ECG tidak tersedia di aplikasi ini.</string>
+    <string name="ecg_class_N">Irama sinus normal</string>
+    <string name="ecg_class_A">Pola AF</string>
+    <string name="ecg_class_O">Irama lain</string>
+    <string name="ecg_class_noise">Terlalu berderau</string>
+    <string name="ecg_lead_off_warning">Kontak jari sempat terputus %1$d%% dari waktu rekaman; hasil bisa kurang andal.</string>
+    <string name="ecg_loading">Memuat rekaman…</string>
+    <string name="ecg_time_s">%1$.1f dtk</string>
+    <string name="ecg_row_description">Grafik ECG %1$.1f sampai %2$.1f detik</string>
+    <string name="ecg_not_found">Rekaman tidak ditemukan.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_monitoring">Pemantauan</string>
+    <string name="settings_scheme_continuous">Terus-menerus</string>
+    <string name="settings_scheme_interval">Berkala (hemat baterai)</string>
+    <string name="settings_interval_on">Lama merekam: %1$d menit</string>
+    <string name="settings_interval_off">Lama jeda: %1$d menit</string>
+    <string name="settings_scheme_note">Berlaku saat pemantauan dimulai berikutnya.</string>
+    <string name="settings_contacts">Kontak</string>
+    <string name="settings_contacts_note">Ditampilkan di Beranda agar mudah dihubungi. Tidak dikirim ke mana pun.</string>
+    <string name="settings_doctor">Dokter</string>
+    <string name="settings_family">Keluarga</string>
+    <string name="settings_name">Nama</string>
+    <string name="settings_phone">Nomor telepon</string>
+    <string name="settings_save">Simpan</string>
+    <string name="settings_saved">Tersimpan.</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_retention">Hapus data sensor mentah setelah %1$d hari</string>
+    <string name="settings_retention_note">Kejadian dan rekaman ECG tidak dihapus. Sesi bertanda penelitian tidak ikut dihapus.</string>
+    <string name="settings_researcher">Mode peneliti</string>
+    <string name="settings_researcher_note">Menampilkan parameter deteksi dan layar teknis.</string>
+    <string name="settings_rule">Aturan permintaan ECG</string>
+    <string name="settings_k_of_n">Minta ECG bila %1$d dari %2$d potongan terakhir tidak teratur</string>
+    <string name="settings_k">Jumlah tidak teratur (k): %1$d</string>
+    <string name="settings_n">Jumlah potongan (n): %1$d</string>
+    <string name="settings_cooldown">Jeda antar permintaan ECG: %1$d menit</string>
+    <string name="settings_debug">Layar teknis (sesi &amp; export)</string>
+    <string name="stepper_less">Kurangi</string>
+    <string name="stepper_more">Tambah</string>
+    <string name="nav_back">Kembali</string>
+    <string name="settings_about">Tentang</string>
+    <string name="settings_reread_disclaimer">Baca ulang penjelasan &amp; disclaimer</string>
+
+    <!-- Debug -->
+    <string name="watch_state">Status: %1$s · baterai %2$d%%</string>
     <string name="start_continuous">Mulai (kontinu)</string>
     <string name="start_interval">Mulai (interval)</string>
     <string name="stop">Stop</string>
-    <string name="request_ecg">Minta ECG</string>
-    <string name="command_sent">Perintah terkirim ke jam.</string>
-    <string name="command_no_watch">Jam tidak terjangkau. Pastikan app Arythma terpasang di jam dan Bluetooth tersambung.</string>
-    <string name="command_failed">Gagal mengirim perintah.</string>
     <string name="sessions_title">Sesi</string>
     <string name="session_range">%1$s – %2$s</string>
     <string name="session_batches">%1$d batch · %2$d hilang</string>

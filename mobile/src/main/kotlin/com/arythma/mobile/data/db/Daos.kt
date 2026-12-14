@@ -18,6 +18,8 @@ data class SessionSummary(
     val maxSeq: Long?
 )
 
+data class WindowStats(val total: Int, val clean: Int, val irregular: Int)
+
 data class BatchSummary(val count: Int, val firstStartMs: Long?, val lastStartMs: Long?)
 
 data class EcgSummary(
@@ -122,6 +124,15 @@ interface EpisodeDao {
 
     @Query("SELECT * FROM episode ORDER BY startEpochMs DESC")
     fun observeAll(): Flow<List<EpisodeEntity>>
+
+    @Query("SELECT * FROM episode ORDER BY startEpochMs DESC LIMIT 1")
+    fun observeLatest(): Flow<EpisodeEntity?>
+
+    @Query("SELECT * FROM episode WHERE id = :id")
+    fun observe(id: Long): Flow<EpisodeEntity?>
+
+    @Query("SELECT * FROM episode WHERE startEpochMs BETWEEN :fromEpochMs AND :toEpochMs ORDER BY startEpochMs")
+    suspend fun between(fromEpochMs: Long, toEpochMs: Long): List<EpisodeEntity>
 }
 
 @Dao
@@ -131,4 +142,14 @@ interface WindowResultDao {
 
     @Query("SELECT * FROM window_result WHERE sessionId = :sessionId ORDER BY startEpochMs")
     suspend fun forSession(sessionId: String): List<WindowResultEntity>
+
+    @Query(
+        """
+        SELECT COUNT(*) AS total,
+               COALESCE(SUM(CASE WHEN clean = 1 THEN 1 ELSE 0 END), 0) AS clean,
+               COALESCE(SUM(CASE WHEN rhythm = 'IRREGULAR' THEN 1 ELSE 0 END), 0) AS irregular
+        FROM window_result WHERE startEpochMs >= :fromEpochMs
+        """
+    )
+    fun observeStatsSince(fromEpochMs: Long): Flow<WindowStats>
 }
