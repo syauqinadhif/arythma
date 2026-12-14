@@ -277,8 +277,8 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 **Tujuan:** model konfirmasi ECG 30 detik.
 
 - [ ] 9.1 Preprocessing: resample 500→300 Hz (untuk data jam), bandpass 0.5–40 Hz, z-score, crop/pad 30 s (9.000 sampel).
-- [ ] 9.2 Model 1D-CNN/ResNet-1D kecil (target < 2 MB setelah kuantisasi), 4 kelas N/A/O/~.
-- [ ] 9.3 Tangani ketidakseimbangan kelas (class weight / oversampling); augmentasi ringan (noise, scaling, baseline wander).
+- [x] 9.2 Model 1D-CNN/ResNet-1D kecil (target < 2 MB setelah kuantisasi), 4 kelas N/A/O/~.
+- [x] 9.3 Tangani ketidakseimbangan kelas (class weight / oversampling); augmentasi ringan (noise, scaling, baseline wander).
 - [ ] 9.4 Training di Colab; simpan config & seed; evaluasi per kelas (F1, confusion matrix) di test split.
 - [ ] 9.5 Bandingkan dengan baseline rule-based Tahap 7.2.
 - [ ] 9.6 Export `ecg_cnn.tflite` + `ecg_cnn.json`; verifikasi output TFLite vs Keras.
