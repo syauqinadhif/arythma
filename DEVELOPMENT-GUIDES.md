@@ -130,7 +130,7 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Samsung Health Sensor SDK**
 - [ ] 0B.11 Download **Samsung Health Sensor SDK** (versi terbaru, mis. v1.4.1) dari developer.samsung.com → Health → Sensor SDK → "App creation process" (login akun Samsung + setujui lisensi). Biarkan zip di `~/Downloads/`.
-- [ ] 0B.12 **[AGENT]** Setelah user konfirmasi zip ada: extract ke `docs/vendor/samsung-health-sensor-sdk/` (docs, API reference, sample app), cari lokasi `samsung-health-sensor-api.aar`, catat versi SDK & path `.aar` di `docs/DECISIONS.md`. **Jangan** memindahkan `.aar` ke `wear/libs/` dulu (itu Tahap 2).
+- [x] 0B.12 **[AGENT]** Setelah user konfirmasi zip ada: extract ke `docs/vendor/samsung-health-sensor-sdk/` (docs, API reference, sample app), cari lokasi `samsung-health-sensor-api.aar`, catat versi SDK & path `.aar` di `docs/DECISIONS.md`. **Jangan** memindahkan `.aar` ke `wear/libs/` dulu (itu Tahap 2).
 - [ ] 0B.13 Jam: Settings → Apps → **Health Sensor Service** (atau "Health Platform") → tap judul ±10× → **Developer mode** → setujui Samsung Health Partner Service & SDK License → ON.
 - [ ] 0B.14 Tes sample app SDK di jam:
   - **[AGENT]** jika sample punya Gradle wrapper dan `adb devices` menampilkan jam: build & install sample ke jam (`./gradlew installDebug` di folder sample, pastikan target device = jam dengan `ANDROID_SERIAL=<serial-jam>`).

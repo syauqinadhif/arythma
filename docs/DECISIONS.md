@@ -78,3 +78,27 @@ Kandidat `compileSdk` untuk Tahap 1: **36** (platform tertinggi yang terpasang).
 - **SciPy dikunci `>=1.16.3,<1.17`**: wheel SciPy 1.15.3 gagal di-`dlopen` di macOS 27 (`section '__DATA/__thread_bss' has a zero-fill section type, but offset field is not zero`). 1.16.3 berjalan normal.
 - Terpasang (diverifikasi import): TF 2.18.1, tf_keras 2.18.0, NumPy 2.0.2, SciPy 1.16.3, scikit-learn 1.6.1, pandas 2.3.3, NeuroKit2 0.2.13, wfdb 4.3.1.
 - `tests/test_signal_config.py` membaca `SignalConfig.kt` dan membandingkan semua `const val` berangka dengan `signal_config.json` (pasangan dari `SignalConfigTest` di Kotlin).
+
+## ADR-008 — Samsung Health Sensor SDK 1.4.1 (2026-12-14)
+
+**Sumber:** `~/Downloads/samsung-health-sensor-sdk-v1.4.1.zip`, di-extract ke `docs/vendor/samsung-health-sensor-sdk/1.4.1/` (di-`.gitignore`).
+
+- `.aar`: `docs/vendor/samsung-health-sensor-sdk/1.4.1/libs/samsung-health-sensor-api-1.4.1.aar`. Namanya **berversi**, bukan `samsung-health-sensor-api.aar` seperti di AGENTS §2; di Tahap 2.1 file ini yang ditaruh di `wear/libs/`.
+- Manifest `.aar`: `minSdkVersion 26`, `<queries>` untuk `com.sec.android.app.samsungapps` dan `com.samsung.android.service.health`. Tidak mendeklarasikan permission apa pun; permission diambil dari sample app di Tahap 2.2.
+- **Zip tidak berisi sample app maupun API reference.** `docs/*.html` dan `sample-codes/*.html` hanya redirect ke developer.samsung.com. Sebagai referensi lokal, signature API publik diekstrak dengan `javap` ke `docs/vendor/samsung-health-sensor-sdk/api-signatures-1.4.1.txt`.
+
+**Tipe data dari `.aar` (menjawab sebagian task 2.8 / ADR-005):**
+
+| Tracker | ValueKey | Tipe |
+|---|---|---|
+| `ACCELEROMETER_CONTINUOUS` | `AccelerometerSet.ACCELEROMETER_X/Y/Z` | `Integer` |
+| `PPG_CONTINUOUS` | `PpgSet.PPG_GREEN` (+ `GREEN_STATUS`, IR, RED) | `Integer` |
+| `HEART_RATE_CONTINUOUS` | `HeartRateSet.HEART_RATE`, `IBI_LIST`, `IBI_STATUS_LIST`, `HEART_RATE_STATUS` | `Integer`, `List<Integer>` |
+| `ECG_ON_DEMAND` | `EcgSet.ECG_MV` (+ `MAX/MIN_THRESHOLD_MV`) | `Float` (mV) |
+| | `EcgSet.LEAD_OFF`, `SEQUENCE`, `PPG_GREEN` | `Integer` |
+
+- Tipe `IntArray` (PPG, ACC, IBI) dan `FloatArray` (ECG) di protokol v1 **cocok**. Yang masih terbuka untuk 2.8: satuan/skala ACC (nilainya raw `Integer`, bukan m/s²) dan arti nilai `*_STATUS`.
+- `GREEN_STATUS` dan `IBI_STATUS_LIST` belum ada di `SensorBatch`. Kalau dibutuhkan, tambahkan sebagai field opsional baru (nomor proto baru), sesuai aturan AGENTS §6.2.
+- `DataPoint.getTimestamp(): long` tersedia per titik data.
+- Error: `HealthTracker.TrackerError` = `PERMISSION_ERROR`, `SDK_POLICY_ERROR`; `HealthTrackerException` kode `PACKAGE_NOT_INSTALLED` (0), `OLD_PLATFORM_VERSION` (1), dengan `hasResolution()`/`resolve(Activity)`.
+- Capability: `HealthTrackingService.getTrackingCapability().getSupportHealthTrackerTypes()` (dipakai task 2.5).

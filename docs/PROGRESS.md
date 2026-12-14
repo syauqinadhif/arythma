@@ -65,3 +65,11 @@ Log progres. Satu entri per task/kelompok task, terbaru di bawah.
 **Catatan:** SciPy 1.15 tidak bisa di-load di macOS 27, dikunci ke 1.16.3 (ADR-007).
 
 **Tertunda:** 6.2 download dataset [HUMAN]; `adb devices` masih kosong (0B.2–0B.10 belum).
+
+## 2026-12-14 — Tahap 0B.12: Extract SDK
+
+**Yang dikerjakan:** zip SDK v1.4.1 di-extract ke `docs/vendor/samsung-health-sensor-sdk/1.4.1/` (tidak di-commit). Signature API publik diekstrak dengan `javap` ke `api-signatures-1.4.1.txt`. Hasil dicatat di ADR-008.
+
+**Temuan:** zip tidak berisi sample app atau API reference offline (hanya link). 0B.14 butuh user men-download sample app dari situs Samsung. Tipe data `.aar` cocok dengan protokol v1.
+
+**Status device:** HP terdeteksi lewat USB tapi `unauthorized`; jam belum tersambung (Debug over Wi-Fi "Unavailable").
