@@ -13,8 +13,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.FileNotFoundException
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -29,6 +31,8 @@ class AnalysisPipeline @Inject constructor(
     private val mutex = Mutex()
     private var analyzer: BatchAnalyzer? = null
     private var engine: EpisodeEngine? = null
+    private var ecgClassifierLoaded = false
+    private var ecgClassifier: EcgClassifier? = null
 
     override suspend fun onBatchStored(batch: SensorBatch) = mutex.withLock {
         val analysis = analyzer().analyze(batch) ?: return@withLock
@@ -40,8 +44,17 @@ class AnalysisPipeline @Inject constructor(
     }
 
     override suspend fun onEcgStored(recording: EcgRecording) = mutex.withLock {
-        // ECG classification arrives with the ECG model (DEVELOPMENT-GUIDES 10.4); until then episodes time out.
-        apply(engine().onTick(recording.startEpochMs), null)
+        val classifier = ecgClassifier()
+        if (classifier == null) {
+            apply(engine().onTick(recording.startEpochMs), null)
+            return@withLock
+        }
+        val prediction = withContext(Dispatchers.Default) { classifier.classify(recording) }
+        ArLog.i(
+            SCOPE,
+            "ecg ${recording.id}: ${prediction.ecgClass} ${prediction.probabilities} in ${prediction.inferenceMs} ms"
+        )
+        apply(engine().onEcg(recording.id, recording.startEpochMs, prediction.ecgClass, prediction.probability), null)
     }
 
     private suspend fun apply(actions: List<EpisodeAction>, sessionId: String?) {
@@ -58,6 +71,14 @@ class AnalysisPipeline @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun ecgClassifier(): EcgClassifier? {
+        if (!ecgClassifierLoaded) {
+            ecgClassifier = EcgClassifier.load(context)
+            ecgClassifierLoaded = true
+        }
+        return ecgClassifier
     }
 
     private fun analyzer(): BatchAnalyzer = analyzer ?: run {
