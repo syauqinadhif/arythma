@@ -214,3 +214,30 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 - [DEVICE ✓] ECG nyata dari jam → klasifikasi di HP (cek waktu inference di logcat `[ecg-model]`).
 - Evaluasi domain Watch4 (tahap validasi).
 - Evaluasi DeepBeat 8.3–8.4 menunggu data Synapse.
+
+## 2026-12-15 — Tahap 11: UI HP (tanpa jam)
+
+**Task selesai:** 11.1, 11.2, 11.4, 11.6, 11.8. 11.3 sebagian.
+
+**Yang dikerjakan:**
+- Tema baru yang mudah dibaca dan komponen bersama (`ui/theme`, `ui/components`).
+- Onboarding + disclaimer + persetujuan (`ui/onboarding`).
+- Beranda (`ui/home`):
+  - status jam (baterai, antrean, error, peringatan data basi);
+  - mulai/berhenti dan "Rekam ECG sekarang";
+  - ringkasan hari ini;
+  - kejadian terakhir;
+  - kontak.
+- Riwayat + detail kejadian (`ui/history`).
+- Daftar + viewer ECG bergaya kertas EKG dengan zoom dan hasil model (`ui/ecg`).
+- Pengaturan di DataStore: skema, kontak, retensi, mode peneliti dengan k/n/cooldown + layar teknis (`settings/`, `ui/settings`).
+- Navigasi bawah (`ui/AppRoot.kt`); `MainActivity` kini hanya memanggil `AppRoot`.
+- Pipeline analisis memakai k/n/cooldown dari pengaturan; retensi dari pengaturan. ADR-019.
+
+**Verifikasi:** `./gradlew assembleDebug test spotlessCheck lint` lulus, lint 0 peringatan. Tes baru: `SettingsSanitizeTest`.
+
+**Tertunda:**
+- 11.3: grafik PPG di detail kejadian, pengisian konteks aktivitas.
+- 11.5: laporan PDF.
+- 11.7: UI jam.
+- [DEVICE ✓] tinjau tampilan di HP (A23) dan alur demo lengkap.

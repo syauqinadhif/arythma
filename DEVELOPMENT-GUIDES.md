@@ -309,14 +309,14 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Tujuan:** aplikasi yang layak didemokan ke juri.
 
-- [ ] 11.1 Onboarding + **disclaimer** (alat skrining penelitian, bukan diagnosis; hubungi dokter/IGD bila ada gejala).
-- [ ] 11.2 Dashboard: status monitoring, baterai jam, AF burden hari ini, episode terakhir.
-- [ ] 11.3 Riwayat episode: waktu, durasi, status, **konteks aktivitas** (diam/jalan/tidur dari ACC), grafik PPG.
-- [ ] 11.4 Viewer ECG 30 s (grid kertas ECG, zoom) dengan Vico/Canvas.
+- [x] 11.1 Onboarding + **disclaimer** (alat skrining penelitian, bukan diagnosis; hubungi dokter/IGD bila ada gejala).
+- [x] 11.2 Dashboard: status monitoring, baterai jam, AF burden hari ini, episode terakhir.
+- [ ] 11.3 Riwayat episode: waktu, durasi, status, **konteks aktivitas** (diam/jalan/tidur dari ACC), grafik PPG. *(Sebagian: daftar + detail + tautan ECG sudah ada; grafik PPG dan pengisian konteks aktivitas belum.)*
+- [x] 11.4 Viewer ECG 30 s (grid kertas ECG, zoom) dengan Vico/Canvas.
 - [ ] 11.5 Laporan PDF (`PdfDocument`): identitas, rentang tanggal, ringkasan episode, strip ECG → share sheet.
-- [ ] 11.6 Pengaturan: skema monitoring, parameter k/n & cooldown (mode peneliti), kontak dokter/keluarga, retensi data.
+- [x] 11.6 Pengaturan: skema monitoring, parameter k/n & cooldown (mode peneliti), kontak dokter/keluarga, retensi data.
 - [ ] 11.7 Jam: layar status ringkas, tombol "Rekam ECG", getar + layar ECG saat diminta HP; Tile (opsional).
-- [ ] 11.8 Aksesibilitas dasar (ukuran teks, kontras) — pengguna adalah penyintas stroke.
+- [x] 11.8 Aksesibilitas dasar (ukuran teks, kontras) — pengguna adalah penyintas stroke.
 
 **Selesai jika:** [DEVICE ✓] skenario demo lengkap berjalan mulus di Watch4 + HP; teks UI sudah ditinjau (tanpa klaim diagnosis).
 

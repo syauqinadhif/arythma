@@ -226,3 +226,27 @@ Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, pred
 - **Varian yang dipasang:** TFLite **float16** (2,1 MB), identik dengan Keras di seluruh test (argmax 100%, selisih prob maksimum < 0,001). int8 (1,1 MB) sedikit turun (F1 A 0,831, argmax sama 98,7%). Target "< 2 MB" sedikit terlewati; dipilih akurasi. Ganti dengan `export_ecg_cnn.py --ship int8` bila ukuran lebih penting.
 - `BundledModelTest` (JVM) memvalidasi hash, rate, window, dan urutan kelas model yang dibundel di setiap `./gradlew test`.
 - **Keterbatasan:** CinC = AliveCor 300 Hz. ECG Watch4 500 Hz → bandpass → resample 300 Hz belum dievaluasi; angka di atas tidak boleh diklaim berlaku untuk jam sebelum validasi.
+
+## ADR-019 — UI HP & pengaturan (Tahap 11) (2026-12-15)
+
+- **Pengguna sasaran = penyintas stroke**, jadi:
+  - palet tetap berkontras tinggi (tanpa dynamic color);
+  - teks dasar 18 sp;
+  - target sentuh ≥ 48 dp;
+  - status selalu berupa teks + warna, tidak pernah warna saja.
+- **Navigasi:** navigation-compose dengan 4 tab (Beranda, Riwayat, ECG, Pengaturan). Rute detail (`episode/{id}`, `ecg/{id}`, `debug`, `intro`) memakai tombol kembali di app bar. Layar debug lama hanya bisa dibuka lewat mode peneliti.
+- **Onboarding** wajib sekali, berisi:
+  - penjelasan cara kerja;
+  - disclaimer "alat skrining penelitian, bukan diagnosis";
+  - arahan ke IGD/119 bila ada gejala stroke;
+  - persetujuan (checkbox).
+  Bisa dibaca ulang dari Pengaturan.
+- **Pengaturan** disimpan di DataStore Preferences (`SettingsRepository`):
+  - Nilai dijepit ke rentang aman dan k ≤ n (`sanitize`, dites).
+  - `AnalysisPipeline` membangun ulang `EpisodeEngine` bila k/n/cooldown berubah. Ini menutup keterbatasan "konfigurasi belum dari DataStore" di ADR-016.
+  - `RetentionWorker` membaca hari retensi dari pengaturan.
+- **Kontak dokter/keluarga** hanya disimpan lokal dan dibuka lewat `ACTION_DIAL`; app tidak memanggil langsung dan tidak mengirim ke mana pun.
+- **Viewer ECG** digambar dengan Canvas, bukan Vico. Alasannya: grid kertas EKG standar (25 mm/dtk, 10 mm/mV, kotak 1/5 mm) dan arsiran lead-off tidak didukung chart library umum.
+  - Sinyal tampilan di-bandpass 0,5–40 Hz.
+  - Klasifikasi tetap memakai sampel mentah lewat `EcgClassifierProvider`, singleton yang memuat model sekali.
+  - Zoom: 2,5 / 5 / 10 dtk per baris.
