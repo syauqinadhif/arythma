@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 data class SessionSummary(
@@ -109,6 +110,15 @@ interface EcgRecordingDao {
 interface EpisodeDao {
     @Insert
     suspend fun insert(episode: EpisodeEntity): Long
+
+    @Upsert
+    suspend fun upsert(episode: EpisodeEntity)
+
+    @Query("SELECT * FROM episode WHERE id = :id")
+    suspend fun get(id: Long): EpisodeEntity?
+
+    @Query("SELECT MAX(id) FROM episode")
+    suspend fun maxId(): Long?
 
     @Query("SELECT * FROM episode ORDER BY startEpochMs DESC")
     fun observeAll(): Flow<List<EpisodeEntity>>

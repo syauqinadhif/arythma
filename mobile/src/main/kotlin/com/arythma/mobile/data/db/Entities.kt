@@ -59,7 +59,10 @@ data class EpisodeEntity(
     val note: String? = null
 )
 
-/** Result of one analysis window (gate + PPG/IBI classifier) for the dashboard and later evaluation. */
+/**
+ * Result of one analysis window. [clean] / [rhythm] stay null while no thresholds or model are configured;
+ * [featuresJson] keeps the computed features so windows can be re-scored later.
+ */
 @Entity(
     tableName = "window_result",
     indices = [Index(value = ["sessionId", "startEpochMs"]), Index("episodeId")]
@@ -69,10 +72,12 @@ data class WindowResultEntity(
     val sessionId: String,
     val startEpochMs: Long,
     val durationMs: Long,
-    val clean: Boolean,
+    val clean: Boolean?,
     val method: String,
+    val rhythm: String?,
     val afProbability: Float?,
     val quality: Float?,
     val activityContext: String?,
+    val featuresJson: String?,
     val episodeId: Long? = null
 )

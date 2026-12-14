@@ -9,9 +9,13 @@ import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Decodes one channel payload and stores it; the result is the ACK sent back to the watch. */
-class IncomingHandler(private val store: IncomingStore, private val clock: () -> Long) {
+class IncomingHandler(
+    private val store: IncomingStore,
+    private val listener: IncomingListener?,
+    private val clock: () -> Long
+) {
     @Inject
-    constructor(store: IncomingStore) : this(store, System::currentTimeMillis)
+    constructor(store: IncomingStore, listener: IncomingListener) : this(store, listener, System::currentTimeMillis)
 
     suspend fun handle(path: String, raw: ByteArray): Boolean = when (path) {
         DataLayerPaths.BATCH -> handleBatch(raw)
@@ -24,22 +28,30 @@ class IncomingHandler(private val store: IncomingStore, private val clock: () ->
 
     private suspend fun handleBatch(raw: ByteArray): Boolean {
         val batch = decodeOrQuarantine<SensorBatch>(DataLayerPaths.BATCH, raw) ?: return true
-        return persist {
+        var stored = false
+        val ok = persist {
             when (val outcome = store.storeBatch(batch, raw, clock())) {
                 StoreOutcome.Duplicate -> ArLog.i(SCOPE, "duplicate batch ${batch.sessionId}#${batch.seq}")
-                is StoreOutcome.Stored -> outcome.newGap?.let {
-                    ArLog.w(SCOPE, "batch gap ${batch.sessionId} seq ${it.first}..${it.last}")
+                is StoreOutcome.Stored -> {
+                    stored = true
+                    outcome.newGap?.let { ArLog.w(SCOPE, "batch gap ${batch.sessionId} seq ${it.first}..${it.last}") }
                 }
             }
         }
+        if (stored) notify { listener?.onBatchStored(batch) }
+        return ok
     }
 
     private suspend fun handleEcg(raw: ByteArray): Boolean {
         val recording = decodeOrQuarantine<EcgRecording>(DataLayerPaths.ECG, raw) ?: return true
-        return persist {
+        var stored = false
+        val ok = persist {
             val outcome = store.storeEcg(recording, raw, clock())
+            stored = outcome is StoreOutcome.Stored
             ArLog.i(SCOPE, "ecg ${recording.id} ${recording.samples.size} samples: $outcome")
         }
+        if (stored) notify { listener?.onEcgStored(recording) }
+        return ok
     }
 
     private suspend inline fun <reified T> decodeOrQuarantine(path: String, raw: ByteArray): T? = try {
@@ -58,6 +70,16 @@ class IncomingHandler(private val store: IncomingStore, private val clock: () ->
     } catch (e: Exception) {
         ArLog.e(SCOPE, "store failed, NACK", e)
         false
+    }
+
+    private suspend inline fun notify(block: () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ArLog.e(SCOPE, "post-store processing failed", e)
+        }
     }
 
     private companion object {

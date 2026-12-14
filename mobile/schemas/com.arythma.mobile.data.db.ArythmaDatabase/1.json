@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "3bf90ee79011727321ed3fa06d1060f7",
+    "identityHash": "7968c68104554ba5f965938a9f6e3559",
     "entities": [
       {
         "tableName": "session",
@@ -277,7 +277,7 @@
       },
       {
         "tableName": "window_result",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessionId` TEXT NOT NULL, `startEpochMs` INTEGER NOT NULL, `durationMs` INTEGER NOT NULL, `clean` INTEGER NOT NULL, `method` TEXT NOT NULL, `afProbability` REAL, `quality` REAL, `activityContext` TEXT, `episodeId` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessionId` TEXT NOT NULL, `startEpochMs` INTEGER NOT NULL, `durationMs` INTEGER NOT NULL, `clean` INTEGER, `method` TEXT NOT NULL, `rhythm` TEXT, `afProbability` REAL, `quality` REAL, `activityContext` TEXT, `featuresJson` TEXT, `episodeId` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -306,14 +306,18 @@
           {
             "fieldPath": "clean",
             "columnName": "clean",
-            "affinity": "INTEGER",
-            "notNull": true
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "method",
             "columnName": "method",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "rhythm",
+            "columnName": "rhythm",
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "afProbability",
@@ -328,6 +332,11 @@
           {
             "fieldPath": "activityContext",
             "columnName": "activityContext",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "featuresJson",
+            "columnName": "featuresJson",
             "affinity": "TEXT"
           },
           {
@@ -367,7 +376,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3bf90ee79011727321ed3fa06d1060f7')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7968c68104554ba5f965938a9f6e3559')"
     ]
   }
 }

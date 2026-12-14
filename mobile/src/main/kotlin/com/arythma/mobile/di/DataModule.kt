@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import com.arythma.mobile.data.RecordingRepository
 import com.arythma.mobile.data.db.ArythmaDatabase
+import com.arythma.mobile.inference.AnalysisPipeline
+import com.arythma.mobile.transport.IncomingListener
 import com.arythma.mobile.transport.IncomingStore
 import dagger.Binds
 import dagger.Module
@@ -27,4 +29,7 @@ object DatabaseModule {
 abstract class StoreModule {
     @Binds
     abstract fun incomingStore(repository: RecordingRepository): IncomingStore
+
+    @Binds
+    abstract fun incomingListener(pipeline: AnalysisPipeline): IncomingListener
 }

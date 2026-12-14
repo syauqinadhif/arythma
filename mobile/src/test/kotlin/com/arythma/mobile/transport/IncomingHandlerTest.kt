@@ -43,8 +43,24 @@ class IncomingHandlerTest {
         }
     }
 
+    private class RecordingListener : IncomingListener {
+        val batches = ArrayList<Long>()
+        val ecgs = ArrayList<String>()
+        var failWith: Exception? = null
+
+        override suspend fun onBatchStored(batch: SensorBatch) {
+            failWith?.let { throw it }
+            batches += batch.seq
+        }
+
+        override suspend fun onEcgStored(recording: EcgRecording) {
+            ecgs += recording.id
+        }
+    }
+
     private val store = FakeStore()
-    private val handler = IncomingHandler(store) { 1_000L }
+    private val listener = RecordingListener()
+    private val handler = IncomingHandler(store, listener) { 1_000L }
 
     private fun batch(seq: Long) = ProtocolCodec.encode(
         SensorBatch(
@@ -95,6 +111,22 @@ class IncomingHandlerTest {
         assertTrue(handler.handle(DataLayerPaths.BATCH, garbage))
         assertEquals(listOf(DataLayerPaths.BATCH), store.quarantined)
         assertTrue(store.batches.isEmpty())
+    }
+
+    @Test
+    fun listenerSeesNewDataOnlyOnce() = runTest {
+        handler.handle(DataLayerPaths.BATCH, batch(0))
+        handler.handle(DataLayerPaths.BATCH, batch(0))
+        handler.handle(DataLayerPaths.ECG, ProtocolCodec.encode(EcgRecording("e1", 5L, 500)))
+        assertEquals(listOf(0L), listener.batches)
+        assertEquals(listOf("e1"), listener.ecgs)
+    }
+
+    @Test
+    fun listenerFailureStillAcks() = runTest {
+        listener.failWith = IllegalStateException("analysis broke")
+        assertTrue(handler.handle(DataLayerPaths.BATCH, batch(0)))
+        assertEquals(1, store.batches.size)
     }
 
     @Test
