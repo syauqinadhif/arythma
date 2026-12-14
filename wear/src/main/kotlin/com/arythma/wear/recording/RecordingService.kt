@@ -64,7 +64,7 @@ class RecordingService : Service() {
                     sink = { batch ->
                         withContext(Dispatchers.IO) { graph.store.putBatch(batch) }
                             .forEach { ArLog.w(SCOPE, "storage full, evicted $it") }
-                        graph.refreshPendingCount()
+                        graph.onPendingChanged()
                         ArLog.d(SCOPE) { "batch seq=${batch.seq} flags=${batch.flags} ppg=${batch.ppgGreen.size}" }
                     }
                 )
@@ -138,18 +138,20 @@ class RecordingService : Service() {
         private const val EXTRA_ON_MIN = "on_min"
         private const val EXTRA_OFF_MIN = "off_min"
 
+        fun startIntent(context: Context, scheme: MonitoringScheme, onMin: Int, offMin: Int): Intent =
+            Intent(context, RecordingService::class.java)
+                .setAction(ACTION_START)
+                .putExtra(EXTRA_SCHEME, scheme.name)
+                .putExtra(EXTRA_ON_MIN, onMin)
+                .putExtra(EXTRA_OFF_MIN, offMin)
+
         fun start(
             context: Context,
             scheme: MonitoringScheme,
             onMin: Int = MonitoringSchedule.DEFAULT_ON_MIN,
             offMin: Int = MonitoringSchedule.DEFAULT_OFF_MIN
         ) {
-            val intent = Intent(context, RecordingService::class.java)
-                .setAction(ACTION_START)
-                .putExtra(EXTRA_SCHEME, scheme.name)
-                .putExtra(EXTRA_ON_MIN, onMin)
-                .putExtra(EXTRA_OFF_MIN, offMin)
-            context.startForegroundService(intent)
+            context.startForegroundService(startIntent(context, scheme, onMin, offMin))
         }
 
         fun stop(context: Context) {

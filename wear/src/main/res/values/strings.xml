@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Arythma</string>
 
     <string name="conn_disconnected">Belum terhubung</string>
@@ -35,11 +35,17 @@
     <string name="ecg_preparing">Menyiapkan sensor…</string>
     <string name="ecg_touch_button">Sentuhkan ujung jari ke tombol atas</string>
     <string name="ecg_hold_still">Tahan jari dan jangan bergerak</string>
-    <string name="ecg_seconds_left">%1$d detik</string>
+    <string name="ecg_seconds_left" tools:ignore="PluralsCandidate">%1$d detik</string>
     <string name="ecg_saved">Rekaman ECG tersimpan dan akan dikirim ke HP.</string>
     <string name="ecg_done">Selesai</string>
     <string name="ecg_retry">Ulangi</string>
     <string name="ecg_failed_no_contact">Jari tidak terdeteksi di tombol atas.</string>
     <string name="ecg_failed_interrupted">Rekaman terputus sebelum 30 detik.</string>
     <string name="ecg_failed_sensor">Sensor ECG tidak tersedia.</string>
+
+    <string name="requests_channel">Permintaan dari HP</string>
+    <string name="ecg_request_title">Rekam ECG</string>
+    <string name="ecg_request_text">Ketuk untuk merekam ECG 30 detik.</string>
+    <string name="start_request_title">Mulai perekaman</string>
+    <string name="start_request_text">HP meminta perekaman dimulai. Ketuk untuk mulai.</string>
 </resources>

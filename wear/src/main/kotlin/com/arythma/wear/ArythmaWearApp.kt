@@ -12,6 +12,7 @@ class ArythmaWearApp : Application() {
         ArLog.verbose = BuildConfig.DEBUG
         graph = WearGraph(this)
         graph.connector.connect()
+        graph.start()
         ArLog.i("wear", "app started")
     }
 }

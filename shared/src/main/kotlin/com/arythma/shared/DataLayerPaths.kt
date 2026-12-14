@@ -9,4 +9,5 @@ object DataLayerPaths {
     const val CMD_STOP = "$ROOT/cmd/stop"
     const val CMD_REQUEST_ECG = "$ROOT/cmd/request_ecg"
     const val STATUS = "$ROOT/status"
+    const val CMD_PREFIX = "$ROOT/cmd"
 }

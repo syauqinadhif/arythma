@@ -52,7 +52,7 @@ class EcgViewModel(application: Application) : AndroidViewModel(application) {
                     when (val result = graph.activeEngine.value?.pauseFor(record) ?: record()) {
                         is EcgRecordingResult.Complete -> {
                             withContext(Dispatchers.IO) { graph.store.putEcg(result.recording) }
-                            graph.refreshPendingCount()
+                            graph.onPendingChanged()
                             EcgUiState.Saved
                         }
                         is EcgRecordingResult.Incomplete -> EcgUiState.Failed(
