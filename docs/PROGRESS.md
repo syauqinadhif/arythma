@@ -90,3 +90,21 @@ ConnectionManager: Could not connect to Health Tracking Service
 Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: firmware jam lama (0B.6 belum dilakukan). → **0B.6 dan 0B.14 [HUMAN] belum selesai.**
 
 **Tahap 1 di device:** `:wear:installDebug` (jam) dan `:mobile:installDebug` (HP) berhasil; log `Arythma: [wear] app started` dan `[mobile] app started`, tanpa crash. [DEVICE ✓] menunggu konfirmasi visual user.
+
+## 2026-12-14 — Tahap 2: PoC sensor (kode)
+
+**Task:** 2.1, 2.2, 2.4, 2.5 selesai (diverifikasi di jam); 2.3, 2.6, 2.7 kode selesai, menunggu uji di jam.
+
+**Yang dikerjakan:**
+- `wear/libs/samsung-health-sensor-api-1.4.1.aar` (dari zip SDK lokal, di-`.gitignore`), dependency `fileTree(libs/*.aar)` seperti sample.
+- Manifest: `WAKE_LOCK`, `BODY_SENSORS`, `READ_HEART_RATE`, `ACTIVITY_RECOGNITION`, `READ_ADDITIONAL_HEALTH_DATA`, `<queries>` Health service, `taskAffinity=""` (dari sample).
+- `wear/.../sensor/`: `HealthServiceConnector` (`StateFlow<ConnectionState>`, `resolve()` untuk update platform), `TrackerFlows` (`accelerometerFlow`, `ppgGreenFlow` dengan fallback `PPG_GREEN`, `heartRateIbiFlow`), `SensorPermissions`, `SampleRateEstimator`.
+- `wear/.../debug/`: `SensorDebugViewModel` + `SensorDebugScreen` (status koneksi, tombol izin/update/Mulai-Berhenti, nilai terakhir & Hz per sensor, layar tetap nyala saat merekam). Log `[debug] rate ...` tiap detik (debug build).
+- Keputusan & arti nilai: ADR-009.
+
+**Verifikasi:** `./gradlew assembleDebug test spotlessCheck lint` lulus; 12 tes JVM (baru: `SampleRateEstimatorTest` 5). Di jam: koneksi ke Health Tracking Service sukses setelah Health Platform `1.6.05.03`, capability ter-log, tanpa crash.
+
+**Tertunda:**
+- [HUMAN] beri izin sensor di jam, tekan Mulai → cek ±25 Hz PPG & ACC, HR/IBI, 10 menit tanpa crash (kriteria Tahap 2).
+- `PPG_CONTINUOUS` belum tersedia di firmware jam ini; sementara pakai `PPG_GREEN` (deprecated). Update firmware jam (0B.6) masih disarankan.
+- 2.8 satuan ACC & PPG dari observasi.

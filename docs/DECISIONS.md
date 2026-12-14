@@ -102,3 +102,34 @@ Kandidat `compileSdk` untuk Tahap 1: **36** (platform tertinggi yang terpasang).
 - `DataPoint.getTimestamp(): long` tersedia per titik data.
 - Error: `HealthTracker.TrackerError` = `PERMISSION_ERROR`, `SDK_POLICY_ERROR`; `HealthTrackerException` kode `PACKAGE_NOT_INSTALLED` (0), `OLD_PLATFORM_VERSION` (1), dengan `hasResolution()`/`resolve(Activity)`.
 - Capability: `HealthTrackingService.getTrackingCapability().getSupportHealthTrackerTypes()` (dipakai task 2.5).
+
+## ADR-009 — Akses sensor di jam (Tahap 2) (2026-12-14)
+
+Sumber: sample `HRTracker` + `ECGMonitor` (SDK 1.4.1), API reference online (`HealthTrackingService`, `HealthTrackerType`, `ValueKey.*`), halaman *permission-request* dan *data-specifications* di developer.samsung.com. Kutipan di bawah verbatim dari API reference.
+
+**Permission** (dipilih dari `Build.VERSION.SDK_INT`, mengikuti kode di API reference dan sample):
+
+| Tracker | ≤ API 35 | ≥ API 36 |
+|---|---|---|
+| `PPG_CONTINUOUS` / `PPG_GREEN` | `BODY_SENSORS` | `READ_ADDITIONAL_HEALTH_DATA` (Samsung) |
+| `HEART_RATE_CONTINUOUS` | `BODY_SENSORS` | `android.permission.health.READ_HEART_RATE` |
+| `ACCELEROMETER_CONTINUOUS` | `ACTIVITY_RECOGNITION` | `ACTIVITY_RECOGNITION` |
+| `ECG_ON_DEMAND` | `BODY_SENSORS` | `READ_ADDITIONAL_HEALTH_DATA` |
+
+`ACTIVITY_RECOGNITION` tidak ada di kedua sample, tapi wajib menurut `HealthTrackerType.ACCELEROMETER_CONTINUOUS` ("Manifest.permission.ACTIVITY_RECOGNITION is required").
+
+**Pembuatan tracker:** `PPG_CONTINUOUS` wajib lewat `getHealthTracker(type, Set<PpgType>)` ("For PPG_CONTINUOUS and PPG_ON_DEMAND, you need to set the PPG types"); contoh di Programming Guide yang memakai overload satu argumen sudah usang. `getHealthTracker` bisa melempar `IllegalArgumentException`, `UnsupportedOperationException`, `IllegalStateException`; ketiganya dibungkus `SensorException`.
+
+**Fallback PPG:** Watch4 dengan firmware lama tidak melaporkan `PPG_CONTINUOUS` di capability, hanya `PPG_GREEN` ("Deprecated. Use PPG_CONTINUOUS instead… PPG Green data… 25 Hz", permission sama). `ConnectionState.Connected.ppgSource` memilih `CONTINUOUS` kalau ada, kalau tidak `LEGACY_GREEN` (key `ValueKey.PpgGreenSet`).
+
+**Arti nilai (untuk 2.8 dan pipeline):**
+- ACC: "This is a raw data value. You can convert it to m/s² with: `9.81 / (16383.75 / 4.0)) * value`" (kurung tidak seimbang di dokumen asli; dibaca sebagai `value * 9.81 / 4095.94`, ≈ 4096 unit per g). Data-specifications: "Accelerometer data doesn't include gravity." Keduanya **dicek di device** (2.8).
+- PPG: `PpgSet.PPG_GREEN` = "PPG green LED's ADC value". `GREEN_STATUS` (continuous): `0` normal, `-1` sensor prioritas lebih tinggi (mis. BIA) aktif. `PpgGreenSet.STATUS` (legacy): `0` normal, `-999` sensor prioritas lebih tinggi, `500` STATUS tidak didukung (firmware terlalu lama).
+- HR: `HEART_RATE_STATUS` `1` sukses, `0` awal/sensor lain aktif, `-2` gerakan, `-3` jam dilepas, `-8` sinyal lemah/bergerak, `-10` sinyal terlalu lemah/terlalu banyak gerak, `-999` sensor prioritas lebih tinggi. `IBI_STATUS_LIST`: `0` normal, `-1` error. IBI dalam ms, 0–4 nilai per titik HR.
+- ECG: `LEAD_OFF` `0` = elektroda tersentuh, nilai lain = tidak tersentuh (sample memakai `5`, tapi dokumen bilang "any other value"). 5 atau 10 DataPoint per callback; `ECG_MV` dalam mV.
+
+**Threading:** `setEventListener`/`unsetEventListener` dipanggil di main looper (kedua sample memakai `Handler(Looper.getMainLooper())`); dokumentasi tidak menyebut aturan thread. `callbackFlow` + `flowOn(Dispatchers.Main)`, listener di-unset di `awaitClose`.
+
+**Laju sampel** dihitung dari timestamp `DataPoint`, bukan waktu tiba, karena saat layar mati platform mengirim data per batch ("tracking continuous heart rate normally gives 600 samples every 10 minutes").
+
+**Jam uji (SM-R890, firmware `R890XXU1EVA8`):** Health Platform awalnya `1.1.00.09` (koneksi gagal, minimum `1.6.05.03`), lalu ter-update ke `1.6.05.03` → koneksi sukses. Capability: `ACCELEROMETER, ACCELEROMETER_CONTINUOUS, BIA, BIA_ON_DEMAND, ECG, ECG_ON_DEMAND, HEART_RATE, HEART_RATE_CONTINUOUS, PPG_GREEN, PPG_IR, PPG_RED, SPO2, SPO2_ON_DEMAND, SWEAT_LOSS` (tanpa `PPG_CONTINUOUS`).
