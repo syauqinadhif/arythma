@@ -44,6 +44,7 @@ ml/models/*.h5
 # Subject / recording exports
 *.csv
 !ml/golden/**/*.csv
+!ml/tests/fixtures/**/*.csv
 exports/
 
 # graphify

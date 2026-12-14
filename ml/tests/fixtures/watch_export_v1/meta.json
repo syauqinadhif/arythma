@@ -1,0 +1,33 @@
+{
+    "formatVersion": 1,
+    "sessionId": "sess-1",
+    "exportedAtEpochMs": 1765700120000,
+    "appVersion": "0.1.0",
+    "phoneModel": "test phone",
+    "research": true,
+    "ppgHz": 25,
+    "accHz": 25,
+    "batchWindowMs": 30000,
+    "batchCount": 2,
+    "missingSeqRanges": [
+        [
+            1,
+            1
+        ]
+    ],
+    "ecgIds": [
+        "ecg-1"
+    ],
+    "flagBits": {
+        "PPG_GAP": 1,
+        "ACC_GAP": 2,
+        "IBI_GAP": 4,
+        "PAUSED_FOR_ECG": 8
+    },
+    "notes": [
+        "t_ms in ppg.csv/acc.csv is nominal: batch start + sample * 1000 / rate; per-sample timestamps are not sent.",
+        "ppg_green and acc_x/y/z are raw integers from Samsung Health Sensor SDK (see docs/DECISIONS.md ADR-009).",
+        "ibi_status: 0 normal, -1 error or unknown.",
+        "lead_off in ecg_<id>.csv: 0 electrode contact, otherwise no contact."
+    ]
+}

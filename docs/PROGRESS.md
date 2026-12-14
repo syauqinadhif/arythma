@@ -133,3 +133,34 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 **Verifikasi:** `./gradlew assembleDebug test spotlessCheck lint` lulus; 49 tes JVM (baru: `MonitoringScheduleTest` 7, `PendingStoreTest` 7, `RecordingEngineTest` 5, `EcgCaptureTest` 5, `BatchAssemblerTest` +1).
 
 **Tertunda [DEVICE ✓]:** rekaman 1 jam layar mati → ±120 batch berurutan (cek antrean di layar debug / logcat `[recording] batch seq=`); satu ECG ±15.000 sampel.
+
+## 2026-12-14 — Tahap 4: transport jam → HP (kode)
+
+**Task:** 4.1–4.5 selesai (JVM test). Kriteria [DEVICE ✓] (1 jam, semua batch sampai termasuk setelah Bluetooth putus) menunggu jam.
+
+**Yang dikerjakan:**
+- `shared`: `ChannelFraming` (frame `[int32 len][payload]` + balasan ACK/NACK), `DataLayerPaths.CMD_PREFIX`.
+- Jam: `BatchSender` (ECG dulu lalu batch, hapus setelah ACK, backoff 2 s → 5 menit), `DataLayerPhoneLink`, `WatchMessageService` (start/stop/request_ecg; notifikasi bila FGS dilarang dari background), `WatchNotifications`, `StatusReporter`, wiring di `WearGraph`, capability `arythma_watch`.
+- HP: `ArythmaListenerService` (channel + status), `IncomingHandler` (decode → simpan → ACK; payload rusak dikarantina), `SeqGaps`, `WatchCommander`, `WatchStatusRepository`, capability `arythma_phone`.
+- Backup Android dimatikan + `dataExtractionRules` di kedua app. ADR-013.
+
+**Verifikasi:** `./gradlew assembleDebug test spotlessCheck lint` lulus, lint bersih.
+- Tes baru: `ChannelFramingTest` 5, `BatchSenderTest` 7, `IncomingHandlerTest` 7, `SeqGapsTest` 3.
+
+## 2026-12-14 — Tahap 5: penyimpanan & export di HP (kode)
+
+**Task:** 5.1–5.5 selesai (JVM test + pytest). Kriteria [DEVICE ✓] (export dari HP dibaca script Python, plot wajar) menunggu jam.
+
+**Yang dikerjakan:**
+- Room v1 (`mobile/schemas/` di-commit): `session`, `sensor_batch` (gzip ProtoBuf, unik `sessionId+seq`), `ecg_recording`, `episode`, `window_result`.
+- `RecordingRepository` (implementasi `IncomingStore`), `RetentionPolicy` (14 hari, sesi "penelitian" dikecualikan, hanya batch mentah), `RetentionWorker` harian (WorkManager).
+- Export: `SessionExportWriter` (format v1: `meta.json`, `batches.csv`, `ppg.csv`, `acc.csv`, `ibi.csv`, `ecg_<id>.csv`) → zip di cache → share sheet via `FileProvider`.
+- UI debug HP: status jam, Mulai kontinu/interval, Stop, Minta ECG, daftar sesi (batch, jumlah hilang, toggle penelitian, Export), daftar ECG.
+- Python: `arythma_ml/watch_export.py` (`load_export` untuk zip/dir) + `scripts/load_watch_export.py` (ringkasan, `--plot out.png`).
+- Fixture bersama `ml/tests/fixtures/watch_export_v1/` dibuat oleh tes Kotlin dan dibaca pytest. Regenerasi: `ARYTHMA_UPDATE_FIXTURES=1 ./gradlew :mobile:testDebugUnitTest --rerun`.
+
+**Verifikasi:**
+- `./gradlew assembleDebug test spotlessCheck lint` lulus: 75 tes JVM (baru: `SessionExportWriterTest` 3, `GzipTest` 1).
+- `pytest`: 12 lulus.
+
+**Catatan:** `t_ms` PPG/ACC di export bersifat nominal (awal batch + indeks / rate), karena timestamp per sampel tidak dikirim (ADR-010).

@@ -3,6 +3,7 @@ package com.arythma.mobile.data
 import android.content.Context
 import androidx.room.withTransaction
 import com.arythma.mobile.data.db.ArythmaDatabase
+import com.arythma.mobile.data.db.BatchSummary
 import com.arythma.mobile.data.db.EcgRecordingEntity
 import com.arythma.mobile.data.db.SensorBatchEntity
 import com.arythma.mobile.data.db.SessionEntity
@@ -73,8 +74,16 @@ class RecordingRepository @Inject constructor(
         File(dir, "$name.txt").writeText("$path\n$reason\n")
     }
 
-    suspend fun batchesFor(sessionId: String): List<SensorBatch> =
-        db.batches().forSession(sessionId).map { decodeBatch(it.payload) }
+    suspend fun batchesFor(sessionId: String): List<SensorBatch> = batchPayloads(sessionId).map(::decodeBatch)
+
+    suspend fun batchPayloads(sessionId: String): List<ByteArray> = db.batches().payloads(sessionId)
+
+    suspend fun batchSummary(sessionId: String): BatchSummary = db.batches().summary(sessionId)
+
+    suspend fun isResearch(sessionId: String): Boolean = db.sessions().get(sessionId)?.research ?: false
+
+    suspend fun applyRetention(nowEpochMs: Long, policy: RetentionPolicy = RetentionPolicy()): Int =
+        db.batches().deleteUnflaggedBefore(policy.cutoffEpochMs(nowEpochMs))
 
     suspend fun missingSeqs(sessionId: String): List<LongRange> = SeqGaps.missing(db.batches().seqs(sessionId))
 

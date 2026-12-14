@@ -199,11 +199,11 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Tujuan:** data sampai di HP dengan andal.
 
-- [ ] 4.1 Jam: `BatchSender` memakai `ChannelClient` ke node HP; retry dengan backoff; tandai batch terkirim setelah ack.
-- [ ] 4.2 HP: `ArythmaListenerService : WearableListenerService` menerima `/arythma/v1/batch` dan `/arythma/v1/ecg`, kirim ack.
-- [ ] 4.3 Perintah HP → jam via `MessageClient`: `start`, `stop`, `request_ecg`; status jam → HP.
-- [ ] 4.4 Deteksi kehilangan data: HP mengecek `seq` yang loncat dan mencatatnya.
-- [ ] 4.5 Tes unit: encode/decode pesan, logika ack & retry (dengan fake client).
+- [x] 4.1 Jam: `BatchSender` memakai `ChannelClient` ke node HP; retry dengan backoff; tandai batch terkirim setelah ack.
+- [x] 4.2 HP: `ArythmaListenerService : WearableListenerService` menerima `/arythma/v1/batch` dan `/arythma/v1/ecg`, kirim ack.
+- [x] 4.3 Perintah HP → jam via `MessageClient`: `start`, `stop`, `request_ecg`; status jam → HP.
+- [x] 4.4 Deteksi kehilangan data: HP mengecek `seq` yang loncat dan mencatatnya.
+- [x] 4.5 Tes unit: encode/decode pesan, logika ack & retry (dengan fake client).
 
 **Selesai jika:** [DEVICE ✓] perekaman 1 jam → semua batch sampai di HP (seq lengkap), termasuk setelah Bluetooth sempat putus lalu tersambung lagi.
 
@@ -213,11 +213,11 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Tujuan:** data tersimpan rapi dan bisa dianalisis di Python.
 
-- [ ] 5.1 Room: entitas `Session`, `SensorBatchEntity` (sinyal disimpan sebagai BLOB terkompresi), `EcgRecordingEntity`, `EpisodeEntity` (dipakai Tahap 10), `WindowResultEntity`.
-- [ ] 5.2 Repository + ViewModel; kebijakan retensi (mis. hapus sinyal mentah > 14 hari, kecuali sesi ditandai "penelitian").
-- [ ] 5.3 Export CSV per sesi: `ppg.csv`, `acc.csv`, `ibi.csv`, `ecg_<id>.csv`, `meta.json` (device, versi app, sampling rate) → share sheet Android.
-- [ ] 5.4 UI debug sederhana: daftar sesi, jumlah batch, tombol export, tombol Start/Stop monitoring & "Minta ECG".
-- [ ] 5.5 Script `ml/scripts/load_watch_export.py` untuk membaca export ini (dipakai Tahap 12–14).
+- [x] 5.1 Room: entitas `Session`, `SensorBatchEntity` (sinyal disimpan sebagai BLOB terkompresi), `EcgRecordingEntity`, `EpisodeEntity` (dipakai Tahap 10), `WindowResultEntity`.
+- [x] 5.2 Repository + ViewModel; kebijakan retensi (mis. hapus sinyal mentah > 14 hari, kecuali sesi ditandai "penelitian").
+- [x] 5.3 Export CSV per sesi: `ppg.csv`, `acc.csv`, `ibi.csv`, `ecg_<id>.csv`, `meta.json` (device, versi app, sampling rate) → share sheet Android.
+- [x] 5.4 UI debug sederhana: daftar sesi, jumlah batch, tombol export, tombol Start/Stop monitoring & "Minta ECG".
+- [x] 5.5 Script `ml/scripts/load_watch_export.py` untuk membaca export ini (dipakai Tahap 12–14).
 
 **Selesai jika:** test lulus; [DEVICE ✓] export dari HP bisa dibaca script Python dan plot PPG/ACC/ECG terlihat wajar.
 

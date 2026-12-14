@@ -17,6 +17,8 @@ data class SessionSummary(
     val maxSeq: Long?
 )
 
+data class BatchSummary(val count: Int, val firstStartMs: Long?, val lastStartMs: Long?)
+
 data class EcgSummary(
     val id: String,
     val startEpochMs: Long,
@@ -61,8 +63,16 @@ interface SensorBatchDao {
     @Query("SELECT seq FROM sensor_batch WHERE sessionId = :sessionId ORDER BY seq")
     suspend fun seqs(sessionId: String): List<Long>
 
-    @Query("SELECT * FROM sensor_batch WHERE sessionId = :sessionId ORDER BY seq")
-    suspend fun forSession(sessionId: String): List<SensorBatchEntity>
+    @Query("SELECT payload FROM sensor_batch WHERE sessionId = :sessionId ORDER BY seq")
+    suspend fun payloads(sessionId: String): List<ByteArray>
+
+    @Query(
+        """
+        SELECT COUNT(*) AS count, MIN(startEpochMs) AS firstStartMs, MAX(startEpochMs) AS lastStartMs
+        FROM sensor_batch WHERE sessionId = :sessionId
+        """
+    )
+    suspend fun summary(sessionId: String): BatchSummary
 
     @Query(
         """

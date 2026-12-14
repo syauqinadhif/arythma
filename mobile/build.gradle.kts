@@ -79,3 +79,10 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+tasks.withType<Test>().configureEach {
+    val fixtureDir = rootProject.file("ml/tests/fixtures/watch_export_v1")
+    inputs.dir(fixtureDir)
+    systemProperty("arythma.exportFixtureDir", fixtureDir.absolutePath)
+    environment("ARYTHMA_UPDATE_FIXTURES", System.getenv("ARYTHMA_UPDATE_FIXTURES") ?: "")
+}

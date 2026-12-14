@@ -170,3 +170,12 @@ Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, pred
 - **Status jam** (`WatchStatus`) dikirim saat state engine / jumlah antrean / error berubah (debounce 1 s), setelah perintah, dan tiap 5 menit.
 - **`WearableListenerService.onChannelOpened` di HP** melayani channel secara sinkron (`runBlocking` + timeout 30 s) karena callback berjalan di thread worker dan service bisa di-unbind setelah callback kembali.
 - Backup Android dimatikan dan `dataExtractionRules` mengecualikan semua domain di kedua app (data kesehatan tidak boleh ikut cloud backup).
+
+## ADR-014 — Penyimpanan & export di HP (Tahap 5) (2026-12-14)
+
+- **Room v1, skema di-export** ke `mobile/schemas/`. Belum ada migrasi; mulai v2 wajib menulis `Migration` (tanpa `fallbackToDestructiveMigration`, karena berisi data penelitian).
+- **Batch disimpan sebagai gzip dari ProtoBuf asli** (bukan kolom per sampel): sederhana, tetap kecil, dan jadi sumber export. Kolom ringkasan (`seq`, `startEpochMs`, `flags`, jumlah sampel) untuk query/UI.
+- **Kehilangan batch** dihitung `maxSeq + 1 − jumlah batch` (UI) atau `SeqGaps.missing` (export), mulai dari seq 0.
+- **Retensi:** hanya batch mentah > 14 hari yang dihapus; sesi bertanda "penelitian" tidak disentuh. ECG, episode, dan hasil window tidak dihapus otomatis (kecil dan dibutuhkan riwayat). Batas hari belum bisa diubah dari UI (Tahap 11.6).
+- **Format export v1** (`formatVersion` di `meta.json`): zip berisi `meta.json`, `batches.csv`, `ppg.csv`, `acc.csv`, `ibi.csv`, `ecg_<id>.csv`. ECG yang masuk ke export adalah yang mulai di dalam rentang batch sesi. Nilai PPG/ACC mentah (integer SDK). Fixture `ml/tests/fixtures/watch_export_v1/` dibuat oleh tes Kotlin dan dibaca pytest, jadi perubahan format di salah satu sisi gagal di tes.
+- Export hanya terjadi atas aksi user (tombol Export → share sheet). File sementara di `cacheDir/exports/` dihapus tiap export baru.

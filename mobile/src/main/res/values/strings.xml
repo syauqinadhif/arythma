@@ -1,5 +1,27 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <string name="app_name">Arythma</string>
-    <string name="hello">Hello Arythma</string>
     <string name="disclaimer">Prototipe penelitian untuk skrining irama jantung. Bukan alat diagnosis.</string>
+    <string name="watch_title">Jam</string>
+    <string name="watch_no_status">Belum ada status dari jam.</string>
+    <string name="watch_state">Status: %1$s · baterai %2$d%%</string>
+    <string name="watch_pending">Antrean di jam: %1$d item</string>
+    <string name="watch_error">Error sensor: %1$s</string>
+    <string name="watch_updated">Diperbarui %1$s</string>
+    <string name="start_continuous">Mulai (kontinu)</string>
+    <string name="start_interval">Mulai (interval)</string>
+    <string name="stop">Stop</string>
+    <string name="request_ecg">Minta ECG</string>
+    <string name="command_sent">Perintah terkirim ke jam.</string>
+    <string name="command_no_watch">Jam tidak terjangkau. Pastikan app Arythma terpasang di jam dan Bluetooth tersambung.</string>
+    <string name="command_failed">Gagal mengirim perintah.</string>
+    <string name="sessions_title">Sesi</string>
+    <string name="session_range">%1$s – %2$s</string>
+    <string name="session_batches">%1$d batch · %2$d hilang</string>
+    <string name="session_research">Simpan untuk penelitian</string>
+    <string name="export">Export</string>
+    <string name="export_failed">Export gagal.</string>
+    <string name="export_share_title">Bagikan export sesi</string>
+    <string name="ecg_title">Rekaman ECG</string>
+    <string name="ecg_row">%1$s · %2$d sampel @ %3$d Hz · lead-off %4$d%%</string>
+    <string name="empty">Belum ada data.</string>
 </resources>
