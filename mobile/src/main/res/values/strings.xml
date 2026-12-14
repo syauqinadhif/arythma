@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Arythma</string>
+    <string name="hello">Hello Arythma</string>
+    <string name="disclaimer">Prototipe penelitian untuk skrining irama jantung. Bukan alat diagnosis.</string>
+</resources>
