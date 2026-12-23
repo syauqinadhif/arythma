@@ -1,7 +1,7 @@
-"""PPG-DaLiA (Reiss et al. 2019): wrist BVP 64 Hz + ACC 32 Hz per subject, activity labels 4 Hz.
+"""PPG-DaLiA (Reiss et al. 2019, CC BY 4.0): wrist BVP 64 Hz + ACC 32 Hz, ECG-derived HR, activity labels.
 
-Layout assumed from the dataset readme: ``PPG_FieldStudy/S<n>/S<n>.pkl`` holding
-``signal.wrist.BVP``, ``signal.wrist.ACC`` and ``activity``. Verify on the real files.
+Layout: ``PPG_FieldStudy/S<n>/S<n>.pkl``. The pickles are read with a whitelist unpickler (numpy arrays and
+plain containers only), so a tampered file cannot run code.
 """
 
 from __future__ import annotations
@@ -17,6 +17,8 @@ from arythma_ml.datasets.record import Record
 BVP_HZ = 64
 ACC_HZ = 32
 ACTIVITY_HZ = 4
+LABEL_WINDOW_S = 8
+LABEL_SHIFT_S = 2
 ACC_UNIT_G = 1 / 64
 ACTIVITIES = {
     0: "transient",
@@ -30,10 +32,36 @@ ACTIVITIES = {
     8: "working",
 }
 
+_ALLOWED = {
+    ("numpy", "ndarray"),
+    ("numpy", "dtype"),
+    ("numpy.core.multiarray", "_reconstruct"),
+    ("numpy.core.multiarray", "scalar"),
+    ("numpy._core.multiarray", "_reconstruct"),
+    ("numpy._core.multiarray", "scalar"),
+    ("numpy._core.numeric", "_frombuffer"),
+    ("builtins", "dict"),
+    ("builtins", "list"),
+    ("collections", "OrderedDict"),
+}
+
+
+class _SafeUnpickler(pickle.Unpickler):
+    def find_class(self, module: str, name: str):
+        if (module, name) not in _ALLOWED:
+            raise pickle.UnpicklingError(f"refusing {module}.{name}")
+        if module == "numpy.core.multiarray":
+            module = "numpy._core.multiarray" if hasattr(np, "_core") else module
+        return super().find_class(module, name)
+
+
+def safe_load(path: Path) -> dict:
+    with path.open("rb") as f:
+        return _SafeUnpickler(f, encoding="latin1").load()
+
 
 def load_subject(pkl: Path) -> Record:
-    with pkl.open("rb") as f:
-        data = pickle.load(f, encoding="latin1")
+    data = safe_load(pkl)
     wrist = data["signal"]["wrist"]
     subject = str(data.get("subject", pkl.stem))
     return Record(
@@ -47,6 +75,7 @@ def load_subject(pkl: Path) -> Record:
             "acc_fs": ACC_HZ,
             "activity": np.asarray(data["activity"]).reshape(-1).astype(int),
             "activity_fs": ACTIVITY_HZ,
+            "hr_ref_bpm": np.asarray(data["label"], dtype=np.float64).reshape(-1),
         },
     )
 
