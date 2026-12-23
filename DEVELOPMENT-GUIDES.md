@@ -248,18 +248,20 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 - [x] 7.1 Python: `rr_irregularity_features(ibi_ms)` → RMSSD, CoV, sample entropy, dll.; `af_rule(features, thresholds)`.
 - [x] 7.2 Python: deteksi R-peak ECG dengan NeuroKit2 → fitur RR → `af_rule`. Evaluasi di split test CinC 2017.
-- [ ] 7.3 Python: fitur motion gate dari ACC: magnitude `sqrt(x²+y²+z²)`, std per window, energi pita frekuensi; `is_clean(window)` berbasis threshold. Tentukan threshold awal dari PPG-DaLiA.
+- [x] 7.3 Python: fitur motion gate dari ACC: magnitude `sqrt(x²+y²+z²)`, std per window, energi pita frekuensi; `is_clean(window)` berbasis threshold. Tentukan threshold awal dari PPG-DaLiA. (`mag_std` ≤ 0,75 m/s², ADR-024)
 - [x] 7.4 Kotlin (`mobile/.../signal/` & `.../inference/`): port fitur RR, `af_rule`, dan motion gate; tes paritas memakai golden.
 - [x] 7.5 Sambungkan ke pipeline HP: batch masuk → gate → aturan IBI → simpan `WindowResult` → episode sederhana.
-- [ ] 7.6 [HUMAN] Tetapkan threshold awal bersama pembimbing (catat di `DECISIONS.md`).
+- [x] 7.6 [HUMAN] Tetapkan threshold awal bersama pembimbing (catat di `DECISIONS.md`). — Didelegasikan user ke agent 24 Des 2026 (ADR-024); masih perlu ditinjau pembimbing.
 
 **Selesai jika:** paritas lulus; [DEVICE ✓] HP menampilkan hasil per window (clean/noisy, irregular/regular) dari data jam secara live.
 
 ---
 
-## Tahap 8 — Model PPG: DeepBeat [AGENT]
+## Tahap 8 — Model PPG: DeepBeat [DIBATALKAN — ADR-023]
 
 **Tujuan:** model PPG siap pakai di HP.
+
+> Dibatalkan 24 Des 2026: data uji DeepBeat tidak bisa didapat, sehingga model tidak bisa diverifikasi. Tahap 1 memakai aturan interval puncak PPG (Tahap 7, ADR-022/024). Task di bawah disimpan sebagai arsip.
 
 - [x] 8.1 Load `deepbeat.h5` (`tf_keras` / TF versi lama bila perlu), cetak `model.summary()`; dokumentasikan input (harapan: 800×1 = 25 s @ 32 Hz) dan **semua** output (kualitas sinyal + ritme) di `DECISIONS.md`. Jangan menebak arti output — cocokkan dengan kode/notebook repo DeepBeat.
 - [ ] 8.2 Tiru preprocessing DeepBeat persis (lihat kode repo) di `preprocess.py`.
@@ -295,7 +297,7 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 - [ ] 10.2 Port preprocessing DeepBeat & ECG ke Kotlin; **tes paritas golden wajib lulus**.
 - [ ] 10.3 `PpgClassifier` (LiteRT): input window 25 s → output kualitas + probabilitas AF.
 - [x] 10.4 `EcgClassifier` (LiteRT): input 30 s → 4 kelas + probabilitas.
-- [ ] 10.5 `EpisodeEngine`: window clean (gate ACC) → PPG → jika **k dari n** window terakhir AF (default 3/5, konfigurasi di DataStore) → kirim `request_ecg` ke jam (dengan cooldown, mis. maks 1×/30 menit) → hasil ECG menentukan status episode (`SUSPECTED`, `CONFIRMED_AF`, `NOT_AF`, `INCONCLUSIVE`).
+- [ ] 10.5 `EpisodeEngine`: window clean (gate ACC) → PPG → jika **k dari n** window terakhir AF (default 4/5 sejak ADR-024, konfigurasi di DataStore) → kirim `request_ecg` ke jam (dengan cooldown, mis. maks 1×/30 menit) → hasil ECG menentukan status episode (`SUSPECTED`, `CONFIRMED_AF`, `NOT_AF`, `INCONCLUSIVE`).
 - [ ] 10.6 Inference di background (WorkManager/coroutine `Dispatchers.Default`); ukur waktu inference per window dan log.
 - [x] 10.7 Unit test `EpisodeEngine` dengan skenario sintetis (AF berulang, noise, cooldown).
 

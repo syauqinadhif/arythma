@@ -64,9 +64,9 @@ Kandidat `compileSdk` untuk Tahap 1: **36** (platform tertinggi yang terpasang).
 | Aset | Lisensi / syarat | Dipakai di |
 |---|---|---|
 | PhysioNet/CinC Challenge 2017 | Open access (ODC-By), wajib sitasi | Tahap 7, 9 |
-| DeepBeat (`AshleyLab/deepbeat`, `deepbeat.h5`) | GPL-3.0 (kode); data Synapse syn21985690 non-komersial | Tahap 8 |
-| MIMIC PERform AF | Zenodo, lisensi dicek saat download | Uji tambahan |
-| PPG-DaLiA | Lisensi dicek saat download | Tahap 7.3, 12 |
+| DeepBeat (`AshleyLab/deepbeat`, `deepbeat.h5`) | GPL-3.0 (kode); data Synapse syn21985690 non-komersial | Tahap 8 (dibatalkan, ADR-023) |
+| MIMIC PERform AF v2.0 (Zenodo 10.5281/zenodo.15906524) | ODbL, wajib sitasi (Charlton dkk.) | Tahap 7.6 (aturan irama + SQI, ADR-024) |
+| PPG-DaLiA (UCI 495) | CC BY 4.0, wajib sitasi (Reiss dkk. 2019) | Tahap 7.3 (motion gate, ADR-024), 12 |
 | Samsung Health Sensor SDK | Lisensi Samsung, tidak didistribusikan di repo | `wear/` |
 
 **Belum diputuskan:** lisensi repo ini. Repo sudah publik tanpa file `LICENSE`. Kalau kode/bobot turunan DeepBeat (GPL-3.0) masuk ke repo, lisensi repo perlu kompatibel dengan GPL-3.0.
@@ -306,3 +306,84 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
 - **Keterbatasan:**
   - *pulse deficit* pada AF bisa membuat detak terlewat;
   - threshold aturan IBI dari RR ECG CinC (7.2/7.6) perlu dicek ulang untuk PPI.
+
+## ADR-023 — DeepBeat tidak dipakai (2026-12-24)
+
+- **Keputusan user:** penulis DeepBeat sudah dihubungi untuk data uji Synapse tapi tidak membalas, sehingga tahap 1 tidak memakai DeepBeat.
+- **Alasan teknis:**
+  1. **Tidak bisa diverifikasi.** Paper tidak menyebut cutoff filter PPG (ADR-011), dan tanpa `test.npz` kita tidak bisa memastikan preprocessing kita sama dengan saat training (8.2–8.3). Memasang model yang tidak bisa diuji ke studi penelitian tidak bisa dipertanggungjawabkan.
+  2. **Domain berbeda.** DeepBeat dilatih dengan PPG pergelangan dari perangkat lain (128 Hz, diturunkan ke 32 Hz). Sampling rate sebenarnya **bukan** penghalang utama: PPG 25 Hz bisa di-resample ke 32 Hz karena isi sinyal denyut jauh di bawah 12,5 Hz. Penghalangnya adalah perbedaan sensor dan perangkat yang tidak bisa diukur tanpa data uji.
+  3. **Lisensi.** Kode/bobot GPL-3.0 dan data berlisensi non-komersial akan mengikat app bila dibundel.
+- **Pengganti:** aturan irama dari interval puncak PPG (ADR-022, ADR-024). Aturan ini bisa dijelaskan, divalidasi di data publik, dan identik di Python/Kotlin.
+- Bobot `deepbeat.h5` tetap di `ml/models/` (di-gitignore) dan skripnya tetap ada, bila data Synapse suatu saat didapat.
+- **Untuk judul "model ML":** opsi lanjutan adalah melatih klasifikasi ringan sendiri (mis. regresi logistik pada fitur PPI) dari MIMIC PERform AF + data jam. Ini bisa dijadikan varian pembanding di Tahap 12 tanpa DeepBeat.
+
+## ADR-024 — Ambang awal tahap 1: aturan PPI, SQI, motion gate, 4 dari 5 (2026-12-24)
+
+- **Status:** dipilih agent atas delegasi user ("pakai yang paling sesuai, kasih alasannya"). Ini memenuhi 7.6 untuk sementara. **Perlu ditinjau bersama pembimbing** sebelum validasi Tahap 12.
+- **File:** `ml/config/thresholds.json`, dengan salinan identik di `mobile/src/main/assets/models/thresholds.json`, dibuat oleh `ml/scripts/write_thresholds.py`. Laporan pendukung: `ml/reports/ppi_rule_mimic.json` dan `ml/reports/motion_gate_dalia.json`.
+
+| Bagian | Nilai | Data |
+|---|---|---|
+| Aturan irama | pNN50 > 0,550 **dan** nRMSSD > 0,134, minimal 15 interval | MIMIC PERform AF (19 AF + 16 non-AF, 1342 window 30 dtk) |
+| Kualitas pulsa (SQI) | median korelasi tiap denyut dengan template ≥ 0,873 | MIMIC PERform AF |
+| Motion gate | `mag_std` ACC ≤ 0,75 m/s² | PPG-DaLiA (15 subjek, 36 jam) + rekaman Watch6 |
+| Episode | 4 dari 5 window bersih terakhir, cooldown 30 menit | simulasi `arythma_ml.episode` (twin `EpisodeEngine`) |
+
+**Metode PPI final** (memperbarui rincian ADR-022): waktu denyut = titik upstroke tercuram (bukan puncak), denyut dengan tinggi > 3× median dianggap artefak, dan interval > 1,7× median dibuang sebagai denyut terlewat. Di MIMIC, sensitivitas denyut terhadap ECG 0,94 (AF) dan 0,97 (non-AF), PPV 0,98.
+
+**Prinsip.** Tahap 1 hanya meminta ECG; ECG 30 dtk yang memutuskan. AF yang terlewat berarti faktor risiko stroke berulang yang tidak terlihat, sedangkan alarm palsu hanya membuat user merekam ECG 30 dtk. Karena itu semua ambang irama dipotong dari sisi AF (persentil bawah window AF), bukan dioptimalkan untuk spesifisitas. Jumlah alarm palsu ditekan di tahap kualitas sinyal (SQI, gate) dan episode (k dari n).
+
+**1. Aturan irama (pNN50, nRMSSD).**
+- pNN50 dan nRMSSD dipilih karena AUC window-nya tertinggi di MIMIC (0,969 dan 0,958). SampEn hanya 0,70 karena 30 dtk terlalu pendek.
+- Ambang pNN50 = persentil 5 window AF, sehingga target sensitivitas window sekitar 95%.
+- Ambang nRMSSD = persentil 1 window AF. Ini lantai untuk menolak window yang pNN50-nya tinggi hanya karena jitter kecil.
+- **Stabil:** pada leave-one-subject-out (LOSO), pNN50 berkisar 0,548–0,568 dan nRMSSD 0,133–0,151.
+- **Hasil LOSO** (window yang dinilai): sensitivitas 0,942, spesifisitas 0,954.
+
+**2. SQI template (fitur baru di `ppg.beats` / `PpgPeaks.beats`, paritas golden).**
+- **Kenapa perlu:** di DaLiA (semua subjek sinus), aturan PPI menandai sekitar 26% window duduk/kerja. Aturan yang **sama** pada RR dari ECG dada subjek yang sama hanya menandai 2,1%. Jadi alarm palsunya berasal dari error timing denyut PPG, bukan sinus aritmia asli.
+- Window yang ditandai keliru memiliki SQI median 0,91, sedangkan window yang tidak ditandai 0,986.
+- **Ambang** = persentil 5 SQI window AF MIMIC. Denyut AF tetap mirip bentuknya, jadi hanya sekitar 7% window AF yang tidak dinilai (non-AF: 2%). LOSO: 0,871–0,890.
+- **Efek:**
+  - false flag DaLiA duduk/kerja turun dari 26,2% ke 19,3%;
+  - MIMIC non-AF: permintaan ECG palsu turun dari 0,40 ke 0,20 per jam;
+  - semua 19 subjek AF tetap memicu permintaan ECG.
+- **Watch6:** semua batch dengan sinyal utuh memiliki SQI 0,96–0,99.
+- Window dengan SQI rendah dianggap `INSUFFICIENT` (tidak dihitung di k dari n), bukan reguler.
+
+**3. Motion gate `mag_std` ≤ 0,75 m/s².**
+- Persentil `mag_std` di DaLiA:
+
+  | Aktivitas | Persentil |
+  |---|---|
+  | Duduk | p90 = 0,44 |
+  | Kerja di meja | p75 = 0,52 |
+  | Jalan | p5 = 1,76 |
+  | Tangga | p5 = 1,85 |
+  | Sepeda | p5 = 0,94 |
+
+  Ambang 0,75 meloloskan hampir semua kondisi diam dan tetap menolak ≥ 95% window lokomosi.
+- Di rekaman Watch6 sambil duduk (18 batch), `mag_std` 0,05–0,60. Dengan 0,5, sepertiga batch duduk yang sinyalnya bagus (SQI ≥ 0,96) akan terbuang; dengan 0,75 semuanya lolos.
+- **Biaya:** di DaLiA, permintaan ECG palsu naik dari 0,33 per jam (≤ 0,5) ke 0,36 per jam (≤ 0,75). Error HR median tetap 1,2 bpm.
+- Ambang lebih ketat tidak menyelesaikan masalah. Pada ≤ 0,1, false flag window masih 12%, karena sumber utamanya kualitas PPG E4, bukan gerak.
+
+**4. Episode 4 dari 5 (default `AppSettings` diubah dari 3/5).**
+
+| k/5 | Subjek AF MIMIC terpicu | Waktu ke permintaan (median) | Palsu MIMIC non-AF | Palsu DaLiA |
+|---|---|---|---|---|
+| 3/5 | 19/19 | 1,0 menit | 0,20/jam | 0,64/jam |
+| **4/5** | **19/19** | **1,5 menit** | **0,20/jam** | **0,36/jam** |
+| 5/5 | 17/19 | 2,0 menit | 0,20/jam | 0,20/jam |
+
+- 4/5 mempertahankan semua subjek AF dan memangkas hampir separuh alarm palsu DaLiA dibanding 3/5.
+- 5/5 mulai kehilangan subjek AF.
+- Satu-satunya subjek non-AF MIMIC yang memicu adalah `non_af_014`, yang PPG-nya buruk.
+- Cooldown 30 menit membatasi permintaan ECG maksimal 2 per jam.
+
+**Keterbatasan (wajib disebut di laporan):**
+- MIMIC = pasien ICU dengan PPG jari (125 Hz, diturunkan ke 25 Hz), bukan pergelangan. Populasinya cenderung tua dengan HRV rendah, mirip target (penyintas stroke), tapi sensornya berbeda.
+- DaLiA = dewasa muda sehat dengan Empatica E4. PPG E4 jelas lebih bising daripada Watch6 (SQI dan false flag). Angka alarm palsu DaLiA adalah batas atas yang pesimistis, bukan perkiraan untuk Watch6.
+- Data Watch6 baru 18 batch dari satu orang dalam irama sinus. Hasilnya 16 reguler dan 2 tidak dinilai, tanpa satu pun yang ditandai. Belum ada data AF dari jam.
+- Ambang **belum pernah** diuji di data penyintas stroke. Validasi Tahap 12 (Watch6 + ECG referensi) yang menentukan sensitivitas dan alarm palsu sebenarnya. Jangan menyetel ulang ambang di subjek uji yang sama.
+- Install lama menyimpan k = 3 di DataStore. Default baru hanya berlaku di install baru, atau setelah diubah di Pengaturan (mode peneliti).

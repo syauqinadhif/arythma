@@ -274,3 +274,33 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 **Tertunda:**
 - Verifikasi nilai IBI (ADR-021).
 - Tahap 3: rekaman latar 1 jam dengan layar mati, serta ECG.
+
+## 2026-12-24 — Ambang awal tahap 1 (7.3, 7.6) dan DeepBeat dibatalkan
+
+**Task selesai:**
+- 7.3 dan 7.6. Ambang dipilih agent atas delegasi user (ADR-024), masih perlu ditinjau pembimbing.
+- Tahap 8 dibatalkan (ADR-023).
+
+**Yang berubah:**
+- `ml/src/arythma_ml/ppg.py` + `mobile/.../signal/PpgPeaks.kt`: SQI template per window (median korelasi denyut dengan template), dengan paritas golden (`ml/golden/ppg.json`, kasus `noisy_morphology`).
+- `rules.py` + `Rules.kt`/`Thresholds.kt`: `min_sqi`/`minSqi`. Window dengan SQI rendah menjadi `INSUFFICIENT`.
+- `BatchAnalyzer.kt`: memasukkan `sqi` ke fitur, sehingga ikut tersimpan di `featuresJson`.
+- Data:
+  - `datasets/mimic_perform_af.py` (loader baru);
+  - `datasets/ppg_dalia.py`: R-peak ECG dada, satuan ACC g.
+- `arythma_ml/episode.py`: twin `EpisodeEngine` untuk simulasi.
+- Skrip baru:
+  - `mimic_af_windows.py`, `fit_ppi_rule.py`, `fit_motion_gate.py`, `write_thresholds.py`;
+  - laporan di `ml/reports/`.
+- `ml/config/thresholds.json` dan salinannya di `mobile/src/main/assets/models/thresholds.json`.
+- `AppSettings`: default episode 4/5.
+
+**Verifikasi:**
+- `pytest`: 67 lulus.
+- `./gradlew assembleDebug test spotlessCheck lint`: lulus, termasuk `PpgGoldenTest`, `BundledThresholdsTest` (aset = config, default episode = config) dan `BatchAnalyzerTest` (SQI rendah → tidak dinilai).
+- 18 batch rekaman Watch6 (duduk, sinus), dinilai ulang dengan ambang final: 16 reguler, 2 tidak dinilai, 0 ditandai.
+
+**Tertunda:**
+- [DEVICE ✓] kriteria Tahap 7: HP menampilkan hasil per window secara live dari jam.
+- Tinjauan ambang oleh pembimbing.
+- HP user masih menyimpan k = 3 di DataStore, perlu diubah ke 4 di Pengaturan.
