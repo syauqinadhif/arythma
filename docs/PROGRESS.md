@@ -304,3 +304,18 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 - [DEVICE ✓] kriteria Tahap 7: HP menampilkan hasil per window secara live dari jam.
 - Tinjauan ambang oleh pembimbing.
 - HP user masih menyimpan k = 3 di DataStore, perlu diubah ke 4 di Pengaturan.
+
+## 2026-12-24 — Kriteria Tahap 7 terpenuhi di device
+
+**Verifikasi:** rekaman latar sekitar 7 menit di Watch6 (user duduk), dengan ambang ADR-024 dan k = 4.
+- Log HP mencatat bahwa ambang yang dimuat adalah `ppi_rule_v1` (ADR-024).
+- 11 window pertama yang diperiksa:
+  - 8 bersih dan reguler: HR 86–99 bpm, SQI 0,96–0,99, pNN50 maksimal 0,32;
+  - 2 tidak dinilai karena batch memiliki celah PPG/ACC (`flags=3`: sensor baru menyala dan 1 jeda sekitar 1 dtk);
+  - 1 ditolak motion gate (`mag_std` 0,93).
+- Tidak ada episode dan tidak ada permintaan ECG.
+- Screenshot Beranda HP: "34 potongan dianalisis · 12 cukup tenang untuk dinilai · 0 tampak tidak teratur", termasuk sesi lain hari ini. Riwayat: belum ada kejadian.
+
+**Tertunda:**
+- Tanggal di Beranda tampil dalam bahasa Inggris (mengikuti locale HP).
+- Tahap 3: rekaman 1 jam layar mati dan ECG di jam.

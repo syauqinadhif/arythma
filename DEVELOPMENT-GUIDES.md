@@ -253,7 +253,7 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 - [x] 7.5 Sambungkan ke pipeline HP: batch masuk → gate → aturan IBI → simpan `WindowResult` → episode sederhana.
 - [x] 7.6 [HUMAN] Tetapkan threshold awal bersama pembimbing (catat di `DECISIONS.md`). — Didelegasikan user ke agent 24 Des 2026 (ADR-024); masih perlu ditinjau pembimbing.
 
-**Selesai jika:** paritas lulus; [DEVICE ✓] HP menampilkan hasil per window (clean/noisy, irregular/regular) dari data jam secara live.
+**Selesai jika:** paritas lulus; [DEVICE ✓] HP menampilkan hasil per window (clean/noisy, irregular/regular) dari data jam secara live. — ✓ 24 Des 2026, Watch6 + A23 (PROGRESS).
 
 ---
 
