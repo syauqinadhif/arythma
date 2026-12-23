@@ -1,0 +1,209 @@
+{
+  "dataset": "PPG-DaLiA (UCI 495), wrist BVP 64\u219225 Hz, ACC 32\u219225 Hz in m/s\u00b2, chest-ECG R-peaks",
+  "subjects": 15,
+  "windows": 4310,
+  "bvp_inverted_subjects": 1,
+  "rule": {
+    "min_sqi": 0.8728463321001783,
+    "pnn50_gt": 0.5503947368421053,
+    "nrmssd_gt": 0.133839975050042,
+    "min_beats": 15,
+    "k": 4,
+    "n": 5,
+    "cooldown_min": 30
+  },
+  "curve": [
+    {
+      "mag_std_le": 0.1,
+      "kept": 0.10348027842227378,
+      "scored": 0.09860788863109049,
+      "false_flag_rate": 0.11764705882352941,
+      "false_flag_rate_without_sqi": 0.15695067264573992,
+      "ecg_rr_flag_rate": 0.017937219730941704,
+      "false_ecg_requests_per_hour": 0.08352668213457078,
+      "hr_err_median_bpm": 0.46280817844717603
+    },
+    {
+      "mag_std_le": 0.2,
+      "kept": 0.15174013921113688,
+      "scored": 0.14245939675174013,
+      "false_flag_rate": 0.15472312703583063,
+      "false_flag_rate_without_sqi": 0.19877675840978593,
+      "ecg_rr_flag_rate": 0.024464831804281346,
+      "false_ecg_requests_per_hour": 0.1392111368909513,
+      "hr_err_median_bpm": 0.6380012401703894
+    },
+    {
+      "mag_std_le": 0.3,
+      "kept": 0.18816705336426914,
+      "scored": 0.1740139211136891,
+      "false_flag_rate": 0.16666666666666666,
+      "false_flag_rate_without_sqi": 0.218249075215783,
+      "ecg_rr_flag_rate": 0.02096177558569667,
+      "false_ecg_requests_per_hour": 0.16705336426914155,
+      "hr_err_median_bpm": 0.6909289246967383
+    },
+    {
+      "mag_std_le": 0.4,
+      "kept": 0.23851508120649653,
+      "scored": 0.2148491879350348,
+      "false_flag_rate": 0.18682505399568033,
+      "false_flag_rate_without_sqi": 0.2475633528265107,
+      "ecg_rr_flag_rate": 0.019455252918287938,
+      "false_ecg_requests_per_hour": 0.2505800464037123,
+      "hr_err_median_bpm": 0.8235466358571557
+    },
+    {
+      "mag_std_le": 0.5,
+      "kept": 0.30139211136890953,
+      "scored": 0.26450116009280744,
+      "false_flag_rate": 0.21228070175438596,
+      "false_flag_rate_without_sqi": 0.2816358024691358,
+      "ecg_rr_flag_rate": 0.01770592763664357,
+      "false_ecg_requests_per_hour": 0.3341067285382831,
+      "hr_err_median_bpm": 1.0213133269048633
+    },
+    {
+      "mag_std_le": 0.75,
+      "kept": 0.41183294663573083,
+      "scored": 0.34385150812064963,
+      "false_flag_rate": 0.2300944669365722,
+      "false_flag_rate_without_sqi": 0.3178994918125353,
+      "ecg_rr_flag_rate": 0.014647887323943662,
+      "false_ecg_requests_per_hour": 0.36194895591647336,
+      "hr_err_median_bpm": 1.1770749144188848
+    },
+    {
+      "mag_std_le": 1.0,
+      "kept": 0.4879350348027842,
+      "scored": 0.39048723897911836,
+      "false_flag_rate": 0.24242424242424243,
+      "false_flag_rate_without_sqi": 0.3484270734032412,
+      "ecg_rr_flag_rate": 0.014265335235378032,
+      "false_ecg_requests_per_hour": 0.4733178654292344,
+      "hr_err_median_bpm": 1.2818887798241008
+    },
+    {
+      "mag_std_le": 1.5,
+      "kept": 0.5986078886310905,
+      "scored": 0.4385150812064965,
+      "false_flag_rate": 0.24708994708994708,
+      "false_flag_rate_without_sqi": 0.3771384136858476,
+      "ecg_rr_flag_rate": 0.012403100775193798,
+      "false_ecg_requests_per_hour": 0.5846867749419954,
+      "hr_err_median_bpm": 1.3568587512475503
+    },
+    {
+      "mag_std_le": 2.0,
+      "kept": 0.6939675174013921,
+      "scored": 0.465661252900232,
+      "false_flag_rate": 0.2491280518186348,
+      "false_flag_rate_without_sqi": 0.4109359275410936,
+      "ecg_rr_flag_rate": 0.01237044466733534,
+      "false_ecg_requests_per_hour": 0.6125290023201857,
+      "hr_err_median_bpm": 1.389833314078686
+    },
+    {
+      "mag_std_le": 6.154963547482016,
+      "kept": 1.0,
+      "scored": 0.5092807424593968,
+      "false_flag_rate": 0.25375854214123006,
+      "false_flag_rate_without_sqi": 0.5076744186046511,
+      "ecg_rr_flag_rate": 0.013921113689095127,
+      "false_ecg_requests_per_hour": 0.7517401392111369,
+      "hr_err_median_bpm": 1.4165039102942814
+    }
+  ],
+  "by_activity": {
+    "cycling": {
+      "windows": 233.0,
+      "mag_std_median": 2.2511,
+      "mag_std_p90": 3.6826,
+      "scored": 0.3648,
+      "false_flag_rate": 0.0824,
+      "false_flag_rate_without_sqi": 0.4335,
+      "ecg_rr_flag_rate": 0.0,
+      "hr_err_median": 3.8479
+    },
+    "driving": {
+      "windows": 456.0,
+      "mag_std_median": 0.8888,
+      "mag_std_p90": 1.6354,
+      "scored": 0.6886,
+      "false_flag_rate": 0.2771,
+      "false_flag_rate_without_sqi": 0.4496,
+      "ecg_rr_flag_rate": 0.011,
+      "hr_err_median": 2.2818
+    },
+    "lunch": {
+      "windows": 903.0,
+      "mag_std_median": 0.4938,
+      "mag_std_p90": 1.2403,
+      "scored": 0.6966,
+      "false_flag_rate": 0.3005,
+      "false_flag_rate_without_sqi": 0.4311,
+      "ecg_rr_flag_rate": 0.0089,
+      "hr_err_median": 2.1384
+    },
+    "sitting": {
+      "windows": 303.0,
+      "mag_std_median": 0.0653,
+      "mag_std_p90": 0.443,
+      "scored": 0.9373,
+      "false_flag_rate": 0.25,
+      "false_flag_rate_without_sqi": 0.2838,
+      "ecg_rr_flag_rate": 0.0264,
+      "hr_err_median": 0.761
+    },
+    "stairs": {
+      "windows": 215.0,
+      "mag_std_median": 2.8039,
+      "mag_std_p90": 3.9247,
+      "scored": 0.0837,
+      "false_flag_rate": 0.5,
+      "false_flag_rate_without_sqi": 0.8047,
+      "ecg_rr_flag_rate": 0.0093,
+      "hr_err_median": 14.5767
+    },
+    "table_soccer": {
+      "windows": 156.0,
+      "mag_std_median": 1.7758,
+      "mag_std_p90": 3.0583,
+      "scored": 0.1859,
+      "false_flag_rate": 0.5172,
+      "false_flag_rate_without_sqi": 0.8312,
+      "ecg_rr_flag_rate": 0.0128,
+      "hr_err_median": 7.5128
+    },
+    "transient": {
+      "windows": 1165.0,
+      "mag_std_median": 2.0362,
+      "mag_std_p90": 3.1689,
+      "scored": 0.3133,
+      "false_flag_rate": 0.2466,
+      "false_flag_rate_without_sqi": 0.6055,
+      "ecg_rr_flag_rate": 0.0094,
+      "hr_err_median": 3.9218
+    },
+    "walking": {
+      "windows": 312.0,
+      "mag_std_median": 2.681,
+      "mag_std_p90": 3.7443,
+      "scored": 0.0929,
+      "false_flag_rate": 0.4483,
+      "false_flag_rate_without_sqi": 0.7564,
+      "ecg_rr_flag_rate": 0.0481,
+      "hr_err_median": 5.072
+    },
+    "working": {
+      "windows": 567.0,
+      "mag_std_median": 0.2931,
+      "mag_std_p90": 0.8466,
+      "scored": 0.7795,
+      "false_flag_rate": 0.1719,
+      "false_flag_rate_without_sqi": 0.288,
+      "ecg_rr_flag_rate": 0.0159,
+      "hr_err_median": 1.6096
+    }
+  }
+}

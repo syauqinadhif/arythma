@@ -1,0 +1,103 @@
+{
+  "dataset": "MIMIC PERform AF v2.0 (Zenodo 10.5281/zenodo.15906524), PPG decimated 125\u219225 Hz",
+  "windows": 1342,
+  "af_windows": 741,
+  "subjects": 35,
+  "beat_detection_vs_ecg": {
+    "AF": {
+      "sensitivity_median": 0.9393939393939394,
+      "ppv_median": 0.9777777777777777,
+      "hr_abs_err_bpm_median": 2.1658730277829648
+    },
+    "non-AF": {
+      "sensitivity_median": 0.9714285714285714,
+      "ppv_median": 0.9772727272727273,
+      "hr_abs_err_bpm_median": 0.07547702888761876
+    }
+  },
+  "auc_window": {
+    "ppi_pnn50": 0.9691259057665924,
+    "ppi_nrmssd": 0.9584475716361169,
+    "ppi_cov": 0.9620964609142209,
+    "ppi_rmssd": 0.9451813329560944,
+    "ppi_sampen": 0.7000933272864248,
+    "ppi_sqi": 0.1872115974051345
+  },
+  "rule": {
+    "min_sqi": 0.8728463321001783,
+    "pnn50_gt": 0.5503947368421053,
+    "nrmssd_gt": 0.133839975050042,
+    "min_beats": 15,
+    "k": 4,
+    "n": 5,
+    "cooldown_min": 30
+  },
+  "loso_threshold_range": {
+    "min_sqi": [
+      0.8713229495559094,
+      0.8900862488050366
+    ],
+    "pnn50": [
+      0.5478773584905661,
+      0.5683155080213904
+    ],
+    "nrmssd": [
+      0.13345815009618095,
+      0.15143507410154802
+    ]
+  },
+  "loso_window": {
+    "scored_fraction_af": 0.9257759784075573,
+    "scored_fraction_non_af": 0.9800332778702163,
+    "sensitivity_scored": 0.9416909620991254,
+    "specificity_scored": 0.9541595925297114
+  },
+  "loso_episode_by_k_of_n": {
+    "2/5": {
+      "af_subjects_with_ecg_request": 19,
+      "af_subjects": 19,
+      "af_first_request_min_median": 0.5,
+      "non_af_false_requests_per_hour": 0.3993344425956739,
+      "non_af_subjects_with_request": [
+        "mimic_perform_non_af_007",
+        "mimic_perform_non_af_014"
+      ]
+    },
+    "3/5": {
+      "af_subjects_with_ecg_request": 19,
+      "af_subjects": 19,
+      "af_first_request_min_median": 1.0,
+      "non_af_false_requests_per_hour": 0.19966722129783696,
+      "non_af_subjects_with_request": [
+        "mimic_perform_non_af_014"
+      ]
+    },
+    "4/5": {
+      "af_subjects_with_ecg_request": 19,
+      "af_subjects": 19,
+      "af_first_request_min_median": 1.5,
+      "non_af_false_requests_per_hour": 0.19966722129783696,
+      "non_af_subjects_with_request": [
+        "mimic_perform_non_af_014"
+      ]
+    },
+    "5/5": {
+      "af_subjects_with_ecg_request": 17,
+      "af_subjects": 19,
+      "af_first_request_min_median": 2.0,
+      "non_af_false_requests_per_hour": 0.19966722129783696,
+      "non_af_subjects_with_request": [
+        "mimic_perform_non_af_014"
+      ]
+    }
+  },
+  "loso_subject": {
+    "af_subjects_with_ecg_request": 19,
+    "af_subjects": 19,
+    "af_first_request_min_median": 1.5,
+    "non_af_false_requests_per_hour": 0.19966722129783696,
+    "non_af_subjects_with_request": [
+      "mimic_perform_non_af_014"
+    ]
+  }
+}

@@ -17,9 +17,11 @@ from arythma_ml.datasets.record import Record
 BVP_HZ = 64
 ACC_HZ = 32
 ACTIVITY_HZ = 4
+CHEST_HZ = 700
 LABEL_WINDOW_S = 8
 LABEL_SHIFT_S = 2
-ACC_UNIT_G = 1 / 64
+# The pickles already hold g (|a| ≈ 1 at rest, checked on S6); only the raw E4 CSVs are in 1/64 g.
+ACC_UNIT_G = 1.0
 ACTIVITIES = {
     0: "transient",
     1: "sitting",
@@ -76,6 +78,7 @@ def load_subject(pkl: Path) -> Record:
             "activity": np.asarray(data["activity"]).reshape(-1).astype(int),
             "activity_fs": ACTIVITY_HZ,
             "hr_ref_bpm": np.asarray(data["label"], dtype=np.float64).reshape(-1),
+            "r_peaks_s": np.asarray(data.get("rpeaks", []), dtype=np.float64).reshape(-1) / CHEST_HZ,
         },
     )
 

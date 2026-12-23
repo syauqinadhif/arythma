@@ -40,9 +40,10 @@ def test_ppg_dalia_loader(tmp_path):
         subject_dir.mkdir()
         data = {
             "subject": f"S{n}",
-            "signal": {"wrist": {"BVP": np.arange(128).reshape(-1, 1), "ACC": np.full((64, 3), 64.0)}},
+            "signal": {"wrist": {"BVP": np.arange(128).reshape(-1, 1), "ACC": np.full((64, 3), 1.0)}},
             "activity": np.ones((8, 1)),
             "label": np.array([70.0, 72.0]),
+            "rpeaks": np.array([700, 1400]),
         }
         with (subject_dir / f"S{n}.pkl").open("wb") as f:
             pickle.dump(data, f)
@@ -53,6 +54,7 @@ def test_ppg_dalia_loader(tmp_path):
     assert r.extra["acc"].shape == (64, 3) and np.all(r.extra["acc"] == 1.0)
     assert r.extra["activity"].tolist() == [1] * 8
     assert r.extra["hr_ref_bpm"].tolist() == [70.0, 72.0]
+    assert r.extra["r_peaks_s"].tolist() == [1.0, 2.0]
 
 
 class _Evil:
