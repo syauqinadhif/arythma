@@ -261,3 +261,16 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 - Perintah start/stop dari HP (Tahap 4).
 - Rekam ECG di jam lalu cek klasifikasi di HP (`[ecg-model]`).
 - Tinjau tampilan UI baru di HP.
+
+## 2026-12-24 — Tahap 2 lulus di Watch6
+
+**Task selesai:** 2.3, 2.6, 2.7, 2.8. Kriteria Tahap 2 terpenuhi: 10 menit jam dipakai, PPG/ACC sekitar 25 Hz, HR/IBI keluar, tanpa crash.
+
+**Verifikasi:**
+- Logcat 600 dtk: PPG dan ACC 24,9–25,0 Hz di 597/597 detik; HR status 1 di 586 detik.
+- Tidak ada `FATAL`/`AndroidRuntime`, dan PID app sama dari awal sampai akhir.
+- Baterai jam turun dari 10% ke 7% selama 10 menit.
+
+**Tertunda:**
+- Verifikasi nilai IBI (ADR-021).
+- Tahap 3: rekaman latar 1 jam dengan layar mati, serta ECG.

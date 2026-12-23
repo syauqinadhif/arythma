@@ -264,3 +264,20 @@ Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, pred
   - Tanpa Dev mode, PPG langsung gagal dengan `SDK_POLICY_ERROR` dan rekaman berhenti.
 - **Aturan selama penelitian:** firmware jam dan Health Platform **tidak diupdate** selama pengambilan data, supaya data konsisten dan perangkat tidak berisiko rusak lagi.
 - AGENTS.md dan proposal masih menyebut Watch4. Kode tidak bergantung pada model (Watch4 ke atas). Perlu diputuskan bersama pembimbing apakah teks proposal diubah.
+
+## ADR-021 — Observasi sensor nyata di Watch6 (Tahap 2.8) (2026-12-24)
+
+Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak 597 baris log per detik.
+
+- **Rate:** PPG dan ACC 24,9–25,0 Hz di semua 597 detik; HR 1 Hz. Tidak ada jeda lebih dari 1 dtk, tidak ada crash, dan proses yang sama berjalan sepanjang 10 menit.
+- **ACC:** raw integer, x −1481…1912, y −4099…2705, z 115…4236.
+  - Dengan faktor ADR-009 `9,81 / (16383,75 / 4)`, magnitudo rata-ratanya 9,91 m/s² (rentang 8,34–10,96).
+  - Di rekaman latar HP: `mag_mean` sekitar 9,8 m/s².
+  - Ini mengonfirmasi faktor konversi: saat diam, magnitudonya sama dengan gravitasi.
+- **PPG green (LEGACY_GREEN):** raw integer sekitar 1,92–2,56 juta, status selalu 0. Offset DC-nya besar, jadi preprocessing wajib bandpass dan normalisasi.
+- **HR:** status 1 di 586/597 detik dan −10 di 11 detik; nilai 91–106 bpm.
+- **Masalah terbuka (IBI):**
+  - 951 IBI dalam 600 dtk. Jumlahnya cocok dengan HR (~97 bpm), tapi **median nilainya 359 ms** (78% berada di 300–399 ms), dan total nilainya hanya 349 dtk dari 600 dtk.
+  - Seharusnya sekitar 620 ms per detak. Jadi nilai IBI sekitar 0,58× dari yang diharapkan.
+  - Log debug belum mencetak `IBI_STATUS_LIST`.
+  - **Aturan IBI jangan dipakai** sampai ini diverifikasi. Caranya: rekam latar saat jam dipakai, lalu bandingkan IBI berstatus 0 dengan interval puncak dari PPG mentah dan dengan denyut nadi manual.

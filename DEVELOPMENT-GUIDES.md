@@ -168,12 +168,12 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 - [x] 2.1 [HUMAN] Taruh `.aar` di `wear/libs/` dan salin sample SDK ke `docs/vendor/`.
 - [x] 2.2 Tambahkan `.aar` sebagai dependency `wear`. Salin permission & elemen manifest yang dipakai **sample app SDK** (jangan menebak).
-- [ ] 2.3 Alur runtime permission (body sensors, dll. sesuai sample).
+- [x] 2.3 Alur runtime permission (body sensors, dll. sesuai sample).
 - [x] 2.4 `HealthServiceConnector` (`wear/.../sensor/`): bungkus `HealthTrackingService` + `ConnectionListener` menjadi state `StateFlow<ConnectionState>`; tangani error SDK (termasuk `SDK_POLICY_ERROR` → pesan "aktifkan Developer Mode").
 - [x] 2.5 Cek kapabilitas tracker yang tersedia di device, log hasilnya.
-- [ ] 2.6 Wrapper tracker → `Flow`: `accelerometerFlow()`, `ppgGreenFlow()`, `heartRateIbiFlow()`; listener di-unset saat flow dibatalkan.
-- [ ] 2.7 Layar debug: tombol Start/Stop, angka terakhir PPG/ACC/HR, jumlah sampel per detik.
-- [ ] 2.8 Catat di `docs/DECISIONS.md`: satuan & rentang nilai ACC dan PPG yang sebenarnya (dari API reference + observasi).
+- [x] 2.6 Wrapper tracker → `Flow`: `accelerometerFlow()`, `ppgGreenFlow()`, `heartRateIbiFlow()`; listener di-unset saat flow dibatalkan.
+- [x] 2.7 Layar debug: tombol Start/Stop, angka terakhir PPG/ACC/HR, jumlah sampel per detik.
+- [x] 2.8 Catat di `docs/DECISIONS.md`: satuan & rentang nilai ACC dan PPG yang sebenarnya (dari API reference + observasi).
 
 **Selesai jika:** [DEVICE ✓] Logcat menampilkan ±25 sampel/detik untuk PPG & ACC dan nilai HR/IBI, tanpa crash selama 10 menit.
 
