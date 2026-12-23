@@ -3,8 +3,11 @@ package com.arythma.mobile.inference
 import com.arythma.mobile.signal.AccUnits
 import com.arythma.shared.protocol.SensorBatch
 import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -14,31 +17,45 @@ import org.junit.Test
 class BatchAnalyzerTest {
     private val gravityRaw = (9.81 / AccUnits.RAW_TO_MS2).roundToInt()
 
-    private fun batch(moving: Boolean, irregular: Boolean, flags: Int = 0): SensorBatch {
+    private fun beatTimes(irregular: Boolean): List<Double> {
+        val rng = Random(7)
+        val out = ArrayList<Double>()
+        var t = 0.2
+        while (t < 29.5) {
+            out += t
+            t += if (irregular) 0.45 + 0.6 * rng.nextDouble() else 0.8
+        }
+        return out
+    }
+
+    private fun watchPpg(beats: List<Double>): IntArray = IntArray(750) { i ->
+        val t = i / 25.0
+        val pulse = beats.sumOf { b ->
+            exp(-((t - b - 0.15) / 0.08).pow(2)) + 0.35 * exp(-((t - b - 0.42) / 0.1).pow(2))
+        }
+        (2_000_000 - 4_000 * pulse).roundToInt()
+    }
+
+    private fun batch(moving: Boolean, irregular: Boolean, flags: Int = 0, ibiMs: IntArray = IntArray(0)): SensorBatch {
         val n = 750
         val amplitudeRaw = 3.0 / AccUnits.RAW_TO_MS2
         val swing = IntArray(n) { if (moving) (amplitudeRaw * sin(2 * PI * 1.8 * it / 25)).roundToInt() else 0 }
-        val ibi = if (irregular) {
-            intArrayOf(520, 1010, 640, 930, 480, 1100, 700, 560, 990, 610) +
-                intArrayOf(870, 450, 1050, 720, 580, 940, 500, 820, 660, 1000)
-        } else {
-            IntArray(36) { 820 + (it % 3) * 5 }
-        }
         return SensorBatch(
             seq = 0,
             sessionId = "s",
             startEpochMs = 1_000L,
+            ppgGreen = watchPpg(beatTimes(irregular)),
             accX = IntArray(n),
             accY = IntArray(n),
             accZ = IntArray(n) { gravityRaw + swing[it] },
-            ibiMs = ibi,
-            ibiStatus = IntArray(ibi.size),
+            ibiMs = ibiMs,
+            ibiStatus = IntArray(ibiMs.size),
             flags = flags
         )
     }
 
     private val gate = MotionGate(mapOf("mag_std" to 0.5))
-    private val rule = AfRule(mapOf("nrmssd" to 0.1), minBeats = 8)
+    private val rule = AfRule(mapOf("pnn50" to 0.55, "nrmssd" to 0.1), minBeats = 15)
 
     @Test
     fun stillIrregularIsCleanAndIrregular() {
@@ -49,8 +66,18 @@ class BatchAnalyzerTest {
     }
 
     @Test
-    fun stillRegularIsRegular() {
-        assertEquals(RhythmCall.REGULAR, BatchAnalyzer(gate, rule).analyze(batch(false, irregular = false))!!.rhythm)
+    fun stillRegularIsRegularAtItsRate() {
+        val a = BatchAnalyzer(gate, rule).analyze(batch(false, irregular = false))!!
+        assertEquals(RhythmCall.REGULAR, a.rhythm)
+        assertEquals(800.0, a.rr.getValue("mean_rr"), 5.0)
+        assertTrue(a.rr.getValue("n") >= 33)
+    }
+
+    @Test
+    fun samsungIbiIsIgnored() {
+        val noisy = intArrayOf(350, 360, 1200, 340, 370, 355, 900, 345)
+        val a = BatchAnalyzer(gate, rule).analyze(batch(false, irregular = false, ibiMs = noisy))!!
+        assertEquals(RhythmCall.REGULAR, a.rhythm)
     }
 
     @Test
@@ -67,6 +94,12 @@ class BatchAnalyzerTest {
     }
 
     @Test
+    fun ppgGapIsInsufficient() {
+        val a = BatchAnalyzer(gate, rule).analyze(batch(false, true, flags = SensorBatch.FLAG_PPG_GAP))!!
+        assertEquals(RhythmCall.INSUFFICIENT, a.rhythm)
+    }
+
+    @Test
     fun pausedForEcgIsSkipped() {
         assertNull(BatchAnalyzer(gate, rule).analyze(batch(false, true, flags = SensorBatch.FLAG_PAUSED_FOR_ECG)))
     }
@@ -80,25 +113,9 @@ class BatchAnalyzerTest {
     }
 
     @Test
-    fun invalidIbisAreDropped() {
-        val b = batch(false, irregular = false)
-        val withErrors = SensorBatch(
-            seq = 0,
-            sessionId = "s",
-            startEpochMs = 0,
-            accX = b.accX,
-            accY = b.accY,
-            accZ = b.accZ,
-            ibiMs = b.ibiMs,
-            ibiStatus = IntArray(b.ibiMs.size) { if (it % 2 == 0) 0 else -1 }
-        )
-        assertEquals(18.0, BatchAnalyzer(null, null).analyze(withErrors)!!.rr.getValue("n"), 0.0)
-    }
-
-    @Test
     fun parsesThresholdFile() {
         val t = BaselineThresholds.parse(
-            """{"source":"cinc2017 train v3","afRule":{"thresholds":{"nrmssd":0.08},"minBeats":8},"motionGate":{"thresholds":{"mag_std":0.4}}}"""
+            """{"source":"x","afRule":{"thresholds":{"nrmssd":0.08},"minBeats":8},"motionGate":{"thresholds":{"mag_std":0.4}}}"""
         )
         assertEquals(RhythmCall.IRREGULAR, t.afRule()!!.classify(mapOf("n" to 10.0, "nrmssd" to 0.09)))
         assertTrue(t.motionGate()!!.isClean(mapOf("mag_std" to 0.3)))
