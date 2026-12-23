@@ -36,7 +36,13 @@ class BatchAnalyzerTest {
         (2_000_000 - 4_000 * pulse).roundToInt()
     }
 
-    private fun batch(moving: Boolean, irregular: Boolean, flags: Int = 0, ibiMs: IntArray = IntArray(0)): SensorBatch {
+    private fun batch(
+        moving: Boolean,
+        irregular: Boolean,
+        flags: Int = 0,
+        ibiMs: IntArray = IntArray(0),
+        noise: Double = 0.0
+    ): SensorBatch {
         val n = 750
         val amplitudeRaw = 3.0 / AccUnits.RAW_TO_MS2
         val swing = IntArray(n) { if (moving) (amplitudeRaw * sin(2 * PI * 1.8 * it / 25)).roundToInt() else 0 }
@@ -44,7 +50,10 @@ class BatchAnalyzerTest {
             seq = 0,
             sessionId = "s",
             startEpochMs = 1_000L,
-            ppgGreen = watchPpg(beatTimes(irregular)),
+            ppgGreen = watchPpg(beatTimes(irregular)).let { p ->
+                val rng = Random(3)
+                IntArray(n) { p[it] + (noise * rng.nextDouble(-1.0, 1.0)).roundToInt() }
+            },
             accX = IntArray(n),
             accY = IntArray(n),
             accZ = IntArray(n) { gravityRaw + swing[it] },
@@ -71,6 +80,15 @@ class BatchAnalyzerTest {
         assertEquals(RhythmCall.REGULAR, a.rhythm)
         assertEquals(800.0, a.rr.getValue("mean_rr"), 5.0)
         assertTrue(a.rr.getValue("n") >= 33)
+    }
+
+    @Test
+    fun malformedPulsesAreNotScored() {
+        val strict = AfRule(mapOf("pnn50" to 0.55, "nrmssd" to 0.1), minBeats = 15, minSqi = 0.87)
+        assertEquals(RhythmCall.IRREGULAR, BatchAnalyzer(gate, strict).analyze(batch(false, irregular = true))!!.rhythm)
+        val a = BatchAnalyzer(gate, strict).analyze(batch(false, irregular = true, noise = 3_000.0))!!
+        assertTrue(a.rr.getValue("sqi") < 0.87)
+        assertEquals(RhythmCall.INSUFFICIENT, a.rhythm)
     }
 
     @Test

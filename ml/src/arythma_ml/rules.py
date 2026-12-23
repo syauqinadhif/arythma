@@ -21,13 +21,16 @@ INSUFFICIENT = "insufficient"
 
 @dataclass(frozen=True)
 class AfRule:
-    """Irregular when every listed feature is strictly above its threshold."""
+    """Irregular when every listed feature is strictly above its threshold; ``sqi`` under ``min_sqi`` is unscored."""
 
     thresholds: Mapping[str, float]
     min_beats: int
+    min_sqi: float = 0.0
 
     def classify(self, features: Mapping[str, float]) -> str:
         if features.get("n", 0) < self.min_beats:
+            return INSUFFICIENT
+        if self.min_sqi > 0 and not features.get("sqi", math.nan) >= self.min_sqi:
             return INSUFFICIENT
         values = [features.get(k, math.nan) for k in self.thresholds]
         if any(math.isnan(v) for v in values):

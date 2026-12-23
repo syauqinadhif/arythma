@@ -74,6 +74,14 @@ def test_af_rule():
     assert rule.classify({"n": 20, "nrmssd": 0.2, "sampen": math.nan}) == INSUFFICIENT
 
 
+def test_af_rule_min_sqi():
+    rule = AfRule({"nrmssd": 0.1}, min_beats=10, min_sqi=0.9)
+    assert rule.classify({"n": 20, "nrmssd": 0.2, "sqi": 0.95}) == IRREGULAR
+    assert rule.classify({"n": 20, "nrmssd": 0.2, "sqi": 0.85}) == INSUFFICIENT
+    assert rule.classify({"n": 20, "nrmssd": 0.2, "sqi": math.nan}) == INSUFFICIENT
+    assert rule.classify({"n": 20, "nrmssd": 0.2}) == INSUFFICIENT
+
+
 def test_motion_gate():
     gate = MotionGate({"mag_std": 0.5, "band_energy": 0.1})
     assert gate.is_clean({"mag_std": 0.5, "band_energy": 0.0})

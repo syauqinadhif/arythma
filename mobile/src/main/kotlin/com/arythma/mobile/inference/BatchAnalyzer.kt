@@ -29,7 +29,8 @@ class BatchAnalyzer(private val gate: MotionGate?, private val rule: AfRule?) {
             SignalConfig.ACC_HZ.toDouble()
         )
         val ppg = DoubleArray(batch.ppgGreen.size) { batch.ppgGreen[it].toDouble() }
-        val rr = Features.rrIrregularity(PpgPeaks.ppiFromPpg(ppg, SignalConfig.PPG_HZ, invert = WATCH_PPG_INVERTED))
+        val beats = PpgPeaks.beats(ppg, SignalConfig.PPG_HZ, invert = WATCH_PPG_INVERTED)
+        val rr = Features.rrIrregularity(PpgPeaks.ppiMs(beats)) + ("sqi" to beats.sqi)
         val clean = gate?.let { batch.flags and SensorBatch.FLAG_ACC_GAP == 0 && it.isClean(motion) }
         val rhythm = when {
             clean != true -> null
