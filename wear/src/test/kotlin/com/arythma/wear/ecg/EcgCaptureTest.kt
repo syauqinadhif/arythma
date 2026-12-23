@@ -41,15 +41,44 @@ class EcgCaptureTest {
     }
 
     @Test
-    fun leadOffAfterStartIsKeptPerSampleAndCounted() {
+    fun losingContactRestartsTheCount() {
         val c = EcgCapture(targetSamples = 10)
         c.add(points(0, 5))
-        c.add(points(5, 7, leadOff = 3))
-        c.add(points(7, 10))
+        c.add(points(5, 7, leadOff = 5))
+        assertEquals(0, c.count)
+        assertNull(c.startMs)
+        assertEquals(1, c.restarts)
+        assertTrue(c.hadContact)
 
+        c.add(points(7, 20))
         val rec = c.toRecording("e1")
-        assertArrayEquals(intArrayOf(0, 0, 0, 0, 0, 3, 3, 0, 0, 0), rec.leadOffFlags)
-        assertEquals(0.2f, c.leadOffFraction, 1e-6f)
+        assertEquals(1_014L, rec.startEpochMs)
+        assertArrayEquals(FloatArray(10) { (it + 7) / 100f }, rec.samples, 0f)
+        assertArrayEquals(IntArray(10), rec.leadOffFlags)
+        assertEquals(0f, c.leadOffFraction, 0f)
+    }
+
+    @Test
+    fun watch6ReportsLeadOffOncePerTenPoints() {
+        val c = EcgCapture(targetSamples = 30)
+        val raw = IntArray(40) { if (it % 10 == 0) 0 else -1 }.also { it[10] = 5 }
+        c.add(raw.mapIndexed { i, f -> EcgPoint(1_000L + i * 2, i / 100f, f) })
+
+        assertEquals(1, c.restarts)
+        assertEquals(20, c.count)
+        assertEquals(1_040L, c.startMs)
+        assertTrue(c.inContact)
+    }
+
+    @Test
+    fun unreportedPointsBeforeAnyReportDoNotStartTheCapture() {
+        val c = EcgCapture(targetSamples = 10)
+        c.add(points(0, 3, leadOff = -1))
+        assertNull(c.startMs)
+        c.add(listOf(EcgPoint(2_000L, 0f, 0)) + points(4, 6, leadOff = -1))
+        assertEquals(2_000L, c.startMs)
+        assertEquals(3, c.count)
+        assertTrue(c.inContact)
     }
 
     @Test

@@ -27,6 +27,7 @@ import com.arythma.mobile.ui.components.Format
 import com.arythma.mobile.ui.components.ScreenTitle
 import com.arythma.mobile.ui.components.ScreeningNote
 import com.arythma.mobile.ui.components.SectionCard
+import com.arythma.shared.protocol.LeadOff
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -130,7 +131,7 @@ private fun Viewer(
                 )
                 EcgRow(
                     samplesMv = view.displayMv,
-                    leadOff = rec.leadOffFlags,
+                    leadOff = LeadOff.effective(rec.leadOffFlags),
                     sampleHz = rec.sampleHz,
                     start = row * perRow,
                     count = perRow,

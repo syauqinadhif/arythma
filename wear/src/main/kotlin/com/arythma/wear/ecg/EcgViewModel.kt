@@ -20,7 +20,12 @@ sealed interface EcgUiState {
 
     data object Preparing : EcgUiState
 
-    data class Measuring(val progress: Float, val inContact: Boolean, val started: Boolean) : EcgUiState
+    data class Measuring(
+        val progress: Float,
+        val inContact: Boolean,
+        val started: Boolean,
+        val restarted: Boolean = false
+    ) : EcgUiState
 
     data object Saved : EcgUiState
 
@@ -46,7 +51,8 @@ class EcgViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     val record: suspend () -> EcgRecordingResult = {
                         recorder.record { c ->
-                            _state.value = EcgUiState.Measuring(c.progress, c.inContact, c.startMs != null)
+                            _state.value =
+                                EcgUiState.Measuring(c.progress, c.inContact, c.startMs != null, c.restarts > 0)
                         }
                     }
                     when (val result = graph.activeEngine.value?.pauseFor(record) ?: record()) {

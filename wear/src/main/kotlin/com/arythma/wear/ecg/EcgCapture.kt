@@ -2,14 +2,14 @@ package com.arythma.wear.ecg
 
 import com.arythma.shared.SignalConfig
 import com.arythma.shared.protocol.EcgRecording
+import com.arythma.shared.protocol.LeadOff
 
 data class EcgPoint(val timestampMs: Long, val mv: Float, val leadOff: Int)
 
-/** Collects [targetSamples] ECG samples, starting at the first electrode contact. */
+/** Collects [targetSamples] ECG samples of unbroken electrode contact; losing contact restarts the count. */
 class EcgCapture(private val targetSamples: Int = SignalConfig.ECG_HZ * SignalConfig.ECG_WINDOW_S) {
     private val samples = FloatArray(targetSamples)
     private val leadOff = IntArray(targetSamples)
-    private var leadOffCount = 0
 
     var count = 0
         private set
@@ -17,23 +17,30 @@ class EcgCapture(private val targetSamples: Int = SignalConfig.ECG_HZ * SignalCo
         private set
     var lastLeadOff: Int = LEAD_OFF_UNKNOWN
         private set
+    var restarts = 0
+        private set
 
     val isComplete: Boolean get() = count >= targetSamples
     val progress: Float get() = count.toFloat() / targetSamples
     val inContact: Boolean get() = lastLeadOff == LEAD_CONTACT
-    val leadOffFraction: Float get() = if (count == 0) 0f else leadOffCount.toFloat() / count
+    val leadOffFraction: Float get() = LeadOff.fraction(leadOff.copyOf(count))
+    val hadContact: Boolean get() = startMs != null || restarts > 0
 
     fun add(points: List<EcgPoint>) {
         for (p in points) {
-            lastLeadOff = p.leadOff
-            if (startMs == null) {
-                if (p.leadOff != LEAD_CONTACT) continue
-                startMs = p.timestampMs
-            }
+            if (LeadOff.isReported(p.leadOff)) lastLeadOff = p.leadOff
+            val flag = if (lastLeadOff == LEAD_OFF_UNKNOWN) NO_CONTACT else lastLeadOff
             if (isComplete) return
+            if (flag != LEAD_CONTACT) {
+                // A lifted finger leaves a large step that the ECG model reads as noise (Watch6 test, 24 Dec).
+                if (startMs != null) restarts++
+                startMs = null
+                count = 0
+                continue
+            }
+            if (startMs == null) startMs = p.timestampMs
             samples[count] = p.mv
-            leadOff[count] = p.leadOff
-            if (p.leadOff != LEAD_CONTACT) leadOffCount++
+            leadOff[count] = flag
             count++
         }
     }
@@ -50,8 +57,8 @@ class EcgCapture(private val targetSamples: Int = SignalConfig.ECG_HZ * SignalCo
     }
 
     companion object {
-        // ValueKey.EcgSet.LEAD_OFF: 0 = electrode in contact, any other value = no contact.
-        const val LEAD_CONTACT = 0
+        const val LEAD_CONTACT = LeadOff.CONTACT
+        const val NO_CONTACT = 5
         const val LEAD_OFF_UNKNOWN = Int.MIN_VALUE
     }
 }

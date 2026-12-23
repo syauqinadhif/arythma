@@ -31,15 +31,13 @@ class EcgRecorder(private val connector: HealthServiceConnector) {
             }
         }
         if (!capture.isComplete) {
-            ArLog.w(SCOPE, "ecg incomplete: ${capture.count} samples, contact=${capture.startMs != null}")
-            return EcgRecordingResult.Incomplete(capture.count, hadContact = capture.startMs != null)
+            ArLog.w(SCOPE, "ecg incomplete: ${capture.count} samples, restarts=${capture.restarts}")
+            return EcgRecordingResult.Incomplete(capture.count, hadContact = capture.hadContact)
         }
         val recording = capture.toRecording(UUID.randomUUID().toString())
         ArLog.i(
             SCOPE,
-            "ecg captured ${recording.samples.size} samples, lead-off ${"%.1f".format(
-                capture.leadOffFraction * 100
-            )}%"
+            "ecg captured ${recording.samples.size} samples after ${capture.restarts} restart(s)"
         )
         return EcgRecordingResult.Complete(recording, capture.leadOffFraction)
     }

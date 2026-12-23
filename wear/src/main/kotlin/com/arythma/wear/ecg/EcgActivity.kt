@@ -67,7 +67,13 @@ fun EcgScreen(state: EcgUiState, onStart: () -> Unit, onDone: () -> Unit, onRetr
                 }
                 EcgUiState.Preparing -> Message(R.string.ecg_preparing)
                 is EcgUiState.Measuring -> {
-                    Message(if (state.inContact) R.string.ecg_hold_still else R.string.ecg_touch_button)
+                    Message(
+                        when {
+                            state.inContact -> R.string.ecg_hold_still
+                            state.restarted -> R.string.ecg_contact_lost
+                            else -> R.string.ecg_touch_button
+                        }
+                    )
                     if (state.started) {
                         Text(
                             text = stringResource(R.string.ecg_seconds_left, ((1f - state.progress) * 30).toInt()),

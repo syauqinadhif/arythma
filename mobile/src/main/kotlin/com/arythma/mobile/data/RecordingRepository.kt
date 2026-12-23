@@ -11,6 +11,7 @@ import com.arythma.mobile.transport.IncomingStore
 import com.arythma.mobile.transport.SeqGaps
 import com.arythma.mobile.transport.StoreOutcome
 import com.arythma.shared.protocol.EcgRecording
+import com.arythma.shared.protocol.LeadOff
 import com.arythma.shared.protocol.ProtocolCodec
 import com.arythma.shared.protocol.SensorBatch
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -49,18 +50,12 @@ class RecordingRepository @Inject constructor(
     }
 
     override suspend fun storeEcg(recording: EcgRecording, raw: ByteArray, receivedAtEpochMs: Long): StoreOutcome {
-        val leadOff = recording.leadOffFlags.count { it != 0 }
         val entity = EcgRecordingEntity(
             id = recording.id,
             startEpochMs = recording.startEpochMs,
             sampleHz = recording.sampleHz,
             sampleCount = recording.samples.size,
-            leadOffFraction = if (recording.leadOffFlags.isEmpty()) {
-                0f
-            } else {
-                leadOff.toFloat() /
-                    recording.leadOffFlags.size
-            },
+            leadOffFraction = LeadOff.fraction(recording.leadOffFlags),
             receivedAtEpochMs = receivedAtEpochMs,
             payload = Gzip.compress(raw)
         )

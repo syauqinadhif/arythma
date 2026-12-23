@@ -12,6 +12,7 @@ import com.arythma.mobile.inference.EcgClassifierProvider
 import com.arythma.mobile.inference.EcgPrediction
 import com.arythma.mobile.signal.Preprocess
 import com.arythma.shared.protocol.EcgRecording
+import com.arythma.shared.protocol.LeadOff
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -76,12 +77,7 @@ class EcgViewerViewModel @Inject constructor(
                 return@launch
             }
             val display = withContext(Dispatchers.Default) { displaySignal(rec) }
-            val leadOff = if (rec.leadOffFlags.isEmpty()) {
-                0
-            } else {
-                100 * rec.leadOffFlags.count { it != 0 } /
-                    rec.leadOffFlags.size
-            }
+            val leadOff = (100 * LeadOff.fraction(rec.leadOffFlags)).toInt()
             val view = EcgView(rec, display, leadOff, prediction = null, predictionDone = false)
             _state.value = EcgViewerState.Ready(view)
             val prediction = runCatching { classifier.classify(rec) }.getOrNull()

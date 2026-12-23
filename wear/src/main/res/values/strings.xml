@@ -34,6 +34,7 @@
     <string name="ecg_start">Mulai</string>
     <string name="ecg_preparing">Menyiapkan sensor…</string>
     <string name="ecg_touch_button">Sentuhkan ujung jari ke tombol atas</string>
+    <string name="ecg_contact_lost">Jari terlepas. Tempelkan lagi; hitungan 30 detik diulang.</string>
     <string name="ecg_hold_still">Tahan jari dan jangan bergerak</string>
     <string name="ecg_seconds_left" tools:ignore="PluralsCandidate">%1$d detik</string>
     <string name="ecg_saved">Rekaman ECG tersimpan dan akan dikirim ke HP.</string>
