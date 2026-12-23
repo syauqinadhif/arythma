@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -147,6 +148,7 @@ def build_ppg() -> dict:
     x = synthetic_ppg(np.delete(regular, 20), fs, 30, rng)
     x[300:304] += 8.0
     signals["artifact_and_missed_beat"] = (x, False)
+    signals["noisy_morphology"] = (synthetic_ppg(regular, fs, 30, rng) + rng.normal(0, 0.35, 30 * fs), False)
     cases = []
     for name, (sig, invert) in signals.items():
         y = ppg.bandpass_ppg(sig, fs)
@@ -161,6 +163,7 @@ def build_ppg() -> dict:
                 "beat_times_s": _arr(b.times_s),
                 "artifact": [bool(v) for v in b.artifact],
                 "ppi_ms": _arr(ppg.ppi_ms(b)),
+                "sqi": None if math.isnan(b.sqi) else b.sqi,
             }
         )
     return {
@@ -177,6 +180,9 @@ def build_ppg() -> dict:
             "ppi_range_ms": list(ppg.PPI_RANGE_MS),
             "missed_beat_factor": ppg.MISSED_BEAT_FACTOR,
             "missed_beat_min_intervals": ppg.MISSED_BEAT_MIN_INTERVALS,
+            "sqi_pre_s": ppg.SQI_PRE_S,
+            "sqi_post_s": ppg.SQI_POST_S,
+            "sqi_min_beats": ppg.SQI_MIN_BEATS,
         },
         "filters": {
             "ppg_bandpass_25": {
@@ -184,7 +190,7 @@ def build_ppg() -> dict:
                 "sos": [[float(v) for v in row] for row in pp.butter_bandpass_sos(fs, *ppg.PPG_BAND_HZ, ppg.PPG_FILTER_ORDER)],
             }
         },
-        "tolerance": {"beat_time_abs_s": 1e-6, "ppi_abs_ms": 1e-3},
+        "tolerance": {"beat_time_abs_s": 1e-6, "ppi_abs_ms": 1e-3, "sqi_abs": 1e-9},
         "cases": cases,
     }
 

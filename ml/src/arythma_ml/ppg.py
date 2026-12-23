@@ -21,12 +21,16 @@ UPSTROKE_SEARCH_S = 0.6
 PPI_RANGE_MS = (300.0, 2000.0)
 MISSED_BEAT_FACTOR = 1.7
 MISSED_BEAT_MIN_INTERVALS = 4
+SQI_PRE_S = 0.25
+SQI_POST_S = 0.45
+SQI_MIN_BEATS = 5
 
 
 @dataclass(frozen=True)
 class Beats:
     times_s: np.ndarray
     artifact: np.ndarray
+    sqi: float = math.nan
 
 
 def bandpass_ppg(x: np.ndarray, fs: float) -> np.ndarray:
@@ -52,13 +56,31 @@ def peak_indices(y: np.ndarray, fs: float) -> np.ndarray:
     return np.array(sorted(kept), dtype=np.int64)
 
 
+def _corr(a: np.ndarray, b: np.ndarray) -> float:
+    a = a - a.mean()
+    b = b - b.mean()
+    den = math.sqrt(float((a * a).sum()) * float((b * b).sum()))
+    return float((a * b).sum()) / den if den > 0.0 else 0.0
+
+
+def template_sqi(y: np.ndarray, beat_idx: np.ndarray, fs: float) -> float:
+    """Median correlation of each beat (around its upstroke sample) with the mean beat; NaN under SQI_MIN_BEATS."""
+    pre, post = math.floor(SQI_PRE_S * fs), math.floor(SQI_POST_S * fs)
+    segs = [y[m - pre : m + post] for m in beat_idx if m - pre >= 0 and m + post <= len(y)]
+    if len(segs) < SQI_MIN_BEATS:
+        return math.nan
+    s = np.array(segs)
+    tpl = s.mean(axis=0)
+    return float(np.median([_corr(row, tpl) for row in s]))
+
+
 def _parabolic(a: float, b: float, c: float) -> float:
     den = a - 2.0 * b + c
     return 0.5 * (a - c) / den if den != 0.0 else 0.0
 
 
 def beats(x: np.ndarray, fs: float, invert: bool = False) -> Beats:
-    """Max-slope beat times (s) and an artifact flag for peaks over ``ARTIFACT_HEIGHT_FACTOR`` × median height."""
+    """Max-slope beat times (s), artifact flags (peak over ``ARTIFACT_HEIGHT_FACTOR`` × median) and template SQI."""
     y = bandpass_ppg(x, fs)
     if invert:
         y = -y
@@ -68,18 +90,21 @@ def beats(x: np.ndarray, fs: float, invert: bool = False) -> Beats:
     dy = np.diff(y)
     search = math.ceil(UPSTROKE_SEARCH_S * fs)
     times = np.empty(len(idx), dtype=np.float64)
+    up = np.empty(len(idx), dtype=np.int64)
     for j, i in enumerate(idx):
         lo = int(idx[j - 1]) if j > 0 else max(0, int(i) - search)
         seg = dy[lo:i]
         if len(seg) == 0:
             times[j] = i / fs
+            up[j] = i
             continue
         k = int(np.argmax(seg))
         m = lo + k
         off = _parabolic(dy[m - 1], dy[m], dy[m + 1]) if 0 < k < len(seg) - 1 else 0.0
         times[j] = (m + 0.5 + off) / fs
+        up[j] = m
     med = float(np.median(y[idx]))
-    return Beats(times, y[idx] > ARTIFACT_HEIGHT_FACTOR * med)
+    return Beats(times, y[idx] > ARTIFACT_HEIGHT_FACTOR * med, template_sqi(y, up, fs))
 
 
 def ppi_ms(b: Beats) -> np.ndarray:

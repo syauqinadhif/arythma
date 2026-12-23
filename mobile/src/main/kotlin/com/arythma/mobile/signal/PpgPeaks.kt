@@ -2,7 +2,9 @@ package com.arythma.mobile.signal
 
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.sqrt
 
 /** Twin of `arythma_ml.ppg`; beat time is the steepest point of each systolic upstroke. */
 object PpgPeaks {
@@ -14,8 +16,11 @@ object PpgPeaks {
     const val PPI_MAX_MS = 2000.0
     const val MISSED_BEAT_FACTOR = 1.7
     const val MISSED_BEAT_MIN_INTERVALS = 4
+    const val SQI_PRE_S = 0.25
+    const val SQI_POST_S = 0.45
+    const val SQI_MIN_BEATS = 5
 
-    class Beats(val timesS: DoubleArray, val artifact: BooleanArray)
+    class Beats(val timesS: DoubleArray, val artifact: BooleanArray, val sqi: Double = Double.NaN)
 
     fun bandpass(x: DoubleArray, fs: Int): DoubleArray {
         if (x.isEmpty()) return x
@@ -43,21 +48,53 @@ object PpgPeaks {
         if (idx.isEmpty()) return Beats(DoubleArray(0), BooleanArray(0))
         val dy = DoubleArray(max(0, y.size - 1)) { y[it + 1] - y[it] }
         val search = ceil(UPSTROKE_SEARCH_S * fs).toInt()
+        val up = IntArray(idx.size)
         val times = DoubleArray(idx.size) { j ->
             val i = idx[j]
             val lo = if (j > 0) idx[j - 1] else max(0, i - search)
             if (i <= lo) {
+                up[j] = i
                 i.toDouble() / fs
             } else {
                 var k = 0
                 for (s in 1 until i - lo) if (dy[lo + s] > dy[lo + k]) k = s
                 val m = lo + k
+                up[j] = m
                 val off = if (k > 0 && k < i - lo - 1) parabolic(dy[m - 1], dy[m], dy[m + 1]) else 0.0
                 (m + 0.5 + off) / fs
             }
         }
         val med = median(DoubleArray(idx.size) { y[idx[it]] })
-        return Beats(times, BooleanArray(idx.size) { y[idx[it]] > ARTIFACT_HEIGHT_FACTOR * med })
+        val artifact = BooleanArray(idx.size) { y[idx[it]] > ARTIFACT_HEIGHT_FACTOR * med }
+        return Beats(times, artifact, templateSqi(y, up, fs.toDouble()))
+    }
+
+    /** Median correlation of each beat (around its upstroke sample) with the mean beat; NaN under [SQI_MIN_BEATS]. */
+    fun templateSqi(y: DoubleArray, beatIdx: IntArray, fs: Double): Double {
+        val pre = floor(SQI_PRE_S * fs).toInt()
+        val post = floor(SQI_POST_S * fs).toInt()
+        val segs = beatIdx.filter { it - pre >= 0 && it + post <= y.size }.map { y.copyOfRange(it - pre, it + post) }
+        if (segs.size < SQI_MIN_BEATS) return Double.NaN
+        val len = pre + post
+        val tpl = DoubleArray(len) { t -> segs.sumOf { it[t] } / segs.size }
+        return median(DoubleArray(segs.size) { corr(segs[it], tpl) })
+    }
+
+    private fun corr(a: DoubleArray, b: DoubleArray): Double {
+        val ma = a.average()
+        val mb = b.average()
+        var ab = 0.0
+        var aa = 0.0
+        var bb = 0.0
+        for (i in a.indices) {
+            val da = a[i] - ma
+            val db = b[i] - mb
+            ab += da * db
+            aa += da * da
+            bb += db * db
+        }
+        val den = sqrt(aa * bb)
+        return if (den > 0.0) ab / den else 0.0
     }
 
     fun ppiMs(b: Beats): DoubleArray {

@@ -60,3 +60,13 @@ def test_irregular_train_keeps_its_variability():
 def test_flat_or_short_input_has_no_intervals():
     assert len(ppg.ppi_from_ppg(np.zeros(500), FS)) == 0
     assert len(ppg.ppi_from_ppg(np.ones(5), FS)) == 0
+
+
+def test_sqi_drops_when_beat_shape_is_corrupted():
+    rng = np.random.default_rng(6)
+    x = synthetic_ppg(_beats(0.8), FS, 30, rng)
+    clean = ppg.beats(x, FS).sqi
+    noisy = ppg.beats(x + rng.normal(0, 0.5, len(x)), FS).sqi
+    assert clean > 0.95
+    assert noisy < clean - 0.05
+    assert np.isnan(ppg.beats(np.zeros(500), FS).sqi)

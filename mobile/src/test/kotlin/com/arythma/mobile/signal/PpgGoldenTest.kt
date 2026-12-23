@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -43,6 +44,9 @@ class PpgGoldenTest {
         assertEquals(num("upstroke_search_s"), PpgPeaks.UPSTROKE_SEARCH_S, 0.0)
         assertEquals(num("missed_beat_factor"), PpgPeaks.MISSED_BEAT_FACTOR, 0.0)
         assertEquals(p.getValue("missed_beat_min_intervals").jsonPrimitive.int, PpgPeaks.MISSED_BEAT_MIN_INTERVALS)
+        assertEquals(num("sqi_pre_s"), PpgPeaks.SQI_PRE_S, 0.0)
+        assertEquals(num("sqi_post_s"), PpgPeaks.SQI_POST_S, 0.0)
+        assertEquals(p.getValue("sqi_min_beats").jsonPrimitive.int, PpgPeaks.SQI_MIN_BEATS)
         val range = p.doubles("ppi_range_ms")
         assertEquals(range[0], PpgPeaks.PPI_MIN_MS, 0.0)
         assertEquals(range[1], PpgPeaks.PPI_MAX_MS, 0.0)
@@ -53,6 +57,7 @@ class PpgGoldenTest {
         val tol = golden.getValue("tolerance").jsonObject
         val tTol = tol.getValue("beat_time_abs_s").jsonPrimitive.double
         val dTol = tol.getValue("ppi_abs_ms").jsonPrimitive.double
+        val qTol = tol.getValue("sqi_abs").jsonPrimitive.double
         val cases = golden.getValue("cases").jsonArray.map { it.jsonObject }
         assertTrue(cases.isNotEmpty())
         for (case in cases) {
@@ -75,6 +80,12 @@ class PpgGoldenTest {
             val ppi = PpgPeaks.ppiMs(b)
             assertEquals(name, expPpi.size, ppi.size)
             expPpi.forEachIndexed { i, d -> assertTrue("$name ppi[$i]", abs(d - ppi[i]) <= dTol) }
+            val expSqi = case.getValue("sqi").jsonPrimitive.doubleOrNull
+            if (expSqi == null) {
+                assertTrue("$name sqi", b.sqi.isNaN())
+            } else {
+                assertTrue("$name sqi ${b.sqi} vs $expSqi", abs(expSqi - b.sqi) <= qTol)
+            }
         }
     }
 }
