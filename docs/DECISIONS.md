@@ -290,4 +290,19 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
     | IBI Samsung status ≠ 0 | 261, median 361 ms |
 
   - Distribusi IBI per batch tidak wajar: 220 IBI di batch pertama, 0 di batch 1–3, dan 48 di batch 5. Ini perlu dicek: kemungkinan data HR dikirim tracker secara berkelompok saat layar mati, atau cara `BatchAssembler` membagi IBI per batch.
-  - **Kesimpulan:** IBI Samsung di Watch6 ini tidak layak dipakai untuk deteksi AF. PPG mentah akurat terhadap nadi manual (selisih sekitar 6 bpm, masih dalam ketidakpastian hitungan manual 30 dtk). Usulan: IBI dihitung sendiri dari puncak PPG. Keputusan ini menunggu persetujuan user/pembimbing.
+  - **Kesimpulan:** IBI Samsung di Watch6 ini tidak layak dipakai untuk deteksi AF. PPG mentah akurat terhadap nadi manual (selisih sekitar 6 bpm, masih dalam ketidakpastian hitungan manual 30 dtk). Usulan: IBI dihitung sendiri dari puncak PPG.
+
+## ADR-022 — IBI dihitung dari puncak PPG (2026-12-24)
+
+- **Keputusan user:** analisis irama di HP memakai interval antar-puncak PPG (PPI) yang dihitung sendiri, bukan `IBI_LIST` Samsung (ADR-021).
+- **Metode:**
+  - bandpass 0,5–4 Hz;
+  - deteksi puncak dengan jarak minimum dan prominence;
+  - interpolasi parabola posisi puncak, karena 25 Hz = 40 ms per sampel terlalu kasar untuk RMSSD;
+  - interval di luar 300–2000 ms dibuang;
+  - hanya window yang lolos motion gate.
+- Implementasi Python ↔ Kotlin wajib paritas golden (AGENTS §6.3).
+- **Protokol v1 tidak berubah:** `ibiMs`/`ibiStatus` Samsung tetap dikirim sebagai pembanding.
+- **Keterbatasan:**
+  - *pulse deficit* pada AF bisa membuat detak terlewat;
+  - threshold aturan IBI dari RR ECG CinC (7.2/7.6) perlu dicek ulang untuk PPI.
