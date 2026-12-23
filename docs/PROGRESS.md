@@ -319,3 +319,30 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 **Tertunda:**
 - Tanggal di Beranda tampil dalam bahasa Inggris (mengikuti locale HP).
 - Tahap 3: rekaman 1 jam layar mati dan ECG di jam.
+
+## 2026-12-24 — Tahap 3 lulus di Watch6 (ECG + rekaman tidur 1 jam)
+
+**Task selesai:** 3.1, 3.5, 3.6, dan kriteria [DEVICE ✓] Tahap 3.
+
+**ECG:**
+- **Tes 1:** 15.000 sampel. PPG/ACC/HR dijeda selama ECG lalu jalan lagi, dan ECG tersimpan di HP.
+  - Model membaca *noisy* (0,97) karena jari terlepas sekitar 1 dtk di detik ke-6, yang menimbulkan lonjakan besar.
+  - Bagian bersih (detik 7–30) dibaca *normal* 0,87–0,96 oleh model yang sama.
+  - Lead-off tercatat 90%, padahal aslinya sekitar 3%. Penyebabnya: SDK hanya mengisi `LEAD_OFF` di 1 dari 10 titik, sisanya -1. Ini sesuai sample SDK yang membaca `list.get(0)`.
+  - Diperbaiki di commit `bbef4f1`: flag yang tidak dilaporkan mewarisi laporan terakhir (`LeadOff` di `shared`), dan kontak yang lepas mengulang hitungan 30 dtk.
+- **Tes 2** (setelah perbaikan): 15.000 sampel, 1 kali restart, lead-off 0%. Model: **normal 0,90**. R-peak ≈ 81 bpm, teratur.
+
+**Rekaman tidur** (sesi `57394c5f`, mulai 04:45:50, jam dipakai tidur, layar mati, data via Bluetooth). Satu jam pertama:
+- **120 batch, seq 0–119 berurutan**, jarak antar-awal batch tepat 30 dtk, tanpa batch hilang. Listrik/Wi-Fi sempat mati dan tidak berpengaruh, karena Bluetooth tidak terdampak.
+- Total sampel PPG 88.771 dari 90.000 (98,6%).
+- Penilaian HP: 118 window. Rinciannya:
+  - 88 bersih dan reguler (HR 69–93 bpm, pNN50 maksimal 0,40, SQI ≥ 0,952);
+  - 13 ditolak motion gate (gerak saat tidur);
+  - 17 tidak dinilai karena celah sampel;
+  - 2 batch dijeda untuk ECG.
+- 0 episode, 0 permintaan ECG.
+
+**Temuan untuk ditindaklanjuti:**
+1. **Celah sampel periodik.** Setiap 6–7 batch (sekitar 3,3 menit) ada batch dengan `flags=3` (celah PPG+ACC) yang berisi sekitar 725 dari 750 sampel, jadi kurang lebih 1 dtk hilang. Karena `FLAG_ACC_GAP` membuat window tidak bersih, 14% window terbuang. Usulan: toleransi celah pendek (misalnya ≥ 95% sampel).
+2. **Latensi kirim saat layar mati.** Rata-rata 230 dtk dan maksimal 761 dtk (12,7 menit), karena batch dikirim berkelompok. Akibatnya permintaan ECG bisa terlambat beberapa menit dari kejadian.
+3. HP belum mengirim notifikasi hasil ECG, dan layar ECG di jam belum tentu terbuka otomatis (dicatat saat menyusun alur pakai).

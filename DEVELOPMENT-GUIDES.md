@@ -183,15 +183,15 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Tujuan:** perekaman tahan lama di background + perekaman ECG.
 
-- [ ] 3.1 `RecordingService`: foreground service `foregroundServiceType="health"` + notifikasi + Ongoing Activity; start/stop dari UI dan (nanti) dari perintah HP.
+- [x] 3.1 `RecordingService`: foreground service `foregroundServiceType="health"` + notifikasi + Ongoing Activity; start/stop dari UI dan (nanti) dari perintah HP.
 - [x] 3.2 `RingBuffer`/`BatchAssembler`: kumpulkan PPG, ACC, IBI per **30 detik** → `SensorBatch` (dengan `seq`, `sessionId`, timestamp awal, flag sampel hilang).
 - [x] 3.3 Penyimpanan sementara di jam (file kecil/Room) untuk batch yang belum terkirim; hapus setelah HP konfirmasi.
 - [x] 3.4 Skema monitoring: `CONTINUOUS` dan `INTERVAL(onMin, offMin)` (default 2/8).
-- [ ] 3.5 Layar ECG: instruksi "tempelkan jari ke tombol atas", progress 30 detik, indikator lead-off; **pause tracker continuous selama ECG**, lanjutkan setelahnya.
-- [ ] 3.6 `EcgRecording` disimpan lokal sampai terkirim.
+- [x] 3.5 Layar ECG: instruksi "tempelkan jari ke tombol atas", progress 30 detik, indikator lead-off; **pause tracker continuous selama ECG**, lanjutkan setelahnya.
+- [x] 3.6 `EcgRecording` disimpan lokal sampai terkirim.
 - [x] 3.7 Unit test `BatchAssembler` (urutan, jumlah sampel, batas window, sampel hilang).
 
-**Selesai jika:** test lulus; [DEVICE ✓] rekaman 1 jam dengan layar mati menghasilkan ±120 batch berurutan; satu rekaman ECG ±15.000 sampel (500 Hz × 30 s).
+**Selesai jika:** test lulus; [DEVICE ✓] rekaman 1 jam dengan layar mati menghasilkan ±120 batch berurutan; satu rekaman ECG ±15.000 sampel (500 Hz × 30 s). — ✓ 24 Des 2026, Watch6 (PROGRESS).
 
 ---
 
