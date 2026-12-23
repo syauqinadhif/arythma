@@ -280,4 +280,14 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
   - 951 IBI dalam 600 dtk. Jumlahnya cocok dengan HR (~97 bpm), tapi **median nilainya 359 ms** (78% berada di 300–399 ms), dan total nilainya hanya 349 dtk dari 600 dtk.
   - Seharusnya sekitar 620 ms per detak. Jadi nilai IBI sekitar 0,58× dari yang diharapkan.
   - Log debug belum mencetak `IBI_STATUS_LIST`.
-  - **Aturan IBI jangan dipakai** sampai ini diverifikasi. Caranya: rekam latar saat jam dipakai, lalu bandingkan IBI berstatus 0 dengan interval puncak dari PPG mentah dan dengan denyut nadi manual.
+  - **Hasil verifikasi** (rekaman latar 3 menit, duduk; 6 batch):
+
+    | Sumber | Nilai |
+    |---|---|
+    | Nadi manual user | 50 / 30 dtk = **100 bpm** (600 ms) |
+    | Puncak PPG mentah (bandpass 0,5–4 Hz, `find_peaks`) | median **640 ms ≈ 94 bpm**, 275 interval |
+    | IBI Samsung status 0 | hanya **8** dari 269, median 346 ms (≈ 173 bpm) |
+    | IBI Samsung status ≠ 0 | 261, median 361 ms |
+
+  - Distribusi IBI per batch tidak wajar: 220 IBI di batch pertama, 0 di batch 1–3, dan 48 di batch 5. Ini perlu dicek: kemungkinan data HR dikirim tracker secara berkelompok saat layar mati, atau cara `BatchAssembler` membagi IBI per batch.
+  - **Kesimpulan:** IBI Samsung di Watch6 ini tidak layak dipakai untuk deteksi AF. PPG mentah akurat terhadap nadi manual (selisih sekitar 6 bpm, masih dalam ketidakpastian hitungan manual 30 dtk). Usulan: IBI dihitung sendiri dari puncak PPG. Keputusan ini menunggu persetujuan user/pembimbing.
