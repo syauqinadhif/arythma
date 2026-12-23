@@ -13,7 +13,7 @@ data class AppSettings(
     val scheme: MonitoringScheme = MonitoringScheme.CONTINUOUS,
     val intervalOnMin: Int = 2,
     val intervalOffMin: Int = 8,
-    val episodeK: Int = 3,
+    val episodeK: Int = 4,
     val episodeN: Int = 5,
     val cooldownMin: Int = 30,
     val retentionDays: Int = RetentionPolicy.DEFAULT_RAW_DAYS,
