@@ -9,11 +9,13 @@ import numpy as np
 
 from arythma_ml import SEED
 from arythma_ml import features as F
+from arythma_ml import ppg
 from arythma_ml import preprocess as pp
 from arythma_ml.config import ML_ROOT
 
 GOLDEN_PATH = ML_ROOT / "golden" / "preprocess.json"
 FEATURES_GOLDEN_PATH = ML_ROOT / "golden" / "features.json"
+PPG_GOLDEN_PATH = ML_ROOT / "golden" / "ppg.json"
 GOLDEN_VERSION = 1
 SIGNIFICANT_DIGITS = 12
 
@@ -120,9 +122,77 @@ def build_features() -> dict:
     }
 
 
+def synthetic_ppg(beat_times: np.ndarray, fs: float, seconds: float, rng: np.random.Generator) -> np.ndarray:
+    """Upright pulse train: systolic wave plus a smaller dicrotic wave per beat, drift and noise."""
+    t = np.arange(int(seconds * fs)) / fs
+    y = np.zeros_like(t)
+    for b in beat_times:
+        y += np.exp(-(((t - b - 0.15) / 0.08) ** 2)) + 0.35 * np.exp(-(((t - b - 0.42) / 0.1) ** 2))
+    return y + 0.2 * np.sin(2 * np.pi * 0.15 * t) + 0.03 * rng.normal(size=len(t))
+
+
+def build_ppg() -> dict:
+    rng = np.random.default_rng(SEED)
+    fs = 25
+    regular = np.arange(0.2, 29.5, 0.8)
+    regular = regular + rng.normal(0, 0.01, len(regular))
+    af = np.cumsum(rng.uniform(0.4, 1.1, 45))
+    af = af[af < 29.5]
+    signals = {
+        "regular_inverted_watch_scale": (2.0e6 - 4.0e3 * synthetic_ppg(regular, fs, 30, rng), True),
+        "irregular": (synthetic_ppg(af, fs, 30, rng), False),
+        "artifact_and_missed_beat": (None, False),
+        "too_short": (synthetic_ppg(np.array([0.1]), fs, 0.4, rng), False),
+    }
+    x = synthetic_ppg(np.delete(regular, 20), fs, 30, rng)
+    x[300:304] += 8.0
+    signals["artifact_and_missed_beat"] = (x, False)
+    cases = []
+    for name, (sig, invert) in signals.items():
+        y = ppg.bandpass_ppg(sig, fs)
+        y = -y if invert else y
+        b = ppg.beats(sig, fs, invert)
+        cases.append(
+            {
+                "name": name,
+                "args": {"fs": fs, "invert": invert},
+                "input": _arr(sig),
+                "peak_indices": [int(i) for i in ppg.peak_indices(y, fs)],
+                "beat_times_s": _arr(b.times_s),
+                "artifact": [bool(v) for v in b.artifact],
+                "ppi_ms": _arr(ppg.ppi_ms(b)),
+            }
+        )
+    return {
+        "version": GOLDEN_VERSION,
+        "generator": "ml/scripts/make_golden.py",
+        "seed": SEED,
+        "params": {
+            "band_hz": list(ppg.PPG_BAND_HZ),
+            "order": ppg.PPG_FILTER_ORDER,
+            "min_peak_distance_s": ppg.MIN_PEAK_DISTANCE_S,
+            "min_peak_height_frac": ppg.MIN_PEAK_HEIGHT_FRAC,
+            "artifact_height_factor": ppg.ARTIFACT_HEIGHT_FACTOR,
+            "upstroke_search_s": ppg.UPSTROKE_SEARCH_S,
+            "ppi_range_ms": list(ppg.PPI_RANGE_MS),
+            "missed_beat_factor": ppg.MISSED_BEAT_FACTOR,
+            "missed_beat_min_intervals": ppg.MISSED_BEAT_MIN_INTERVALS,
+        },
+        "filters": {
+            "ppg_bandpass_25": {
+                "fs": fs,
+                "sos": [[float(v) for v in row] for row in pp.butter_bandpass_sos(fs, *ppg.PPG_BAND_HZ, ppg.PPG_FILTER_ORDER)],
+            }
+        },
+        "tolerance": {"beat_time_abs_s": 1e-6, "ppi_abs_ms": 1e-3},
+        "cases": cases,
+    }
+
+
 def write() -> list[Path]:
     written = []
-    for path, body in ((GOLDEN_PATH, build()), (FEATURES_GOLDEN_PATH, build_features())):
+    bodies = ((GOLDEN_PATH, build()), (FEATURES_GOLDEN_PATH, build_features()), (PPG_GOLDEN_PATH, build_ppg()))
+    for path, body in bodies:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(body, separators=(",", ":")) + "\n")
         written.append(path)
