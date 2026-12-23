@@ -250,3 +250,17 @@ Dari notebook: model multitask `deepbeat.h5` mengeluarkan `(predictions_qa, pred
   - Sinyal tampilan di-bandpass 0,5–40 Hz.
   - Klasifikasi tetap memakai sampel mentah lewat `EcgClassifierProvider`, singleton yang memuat model sekali.
   - Zoom: 2,5 / 5 / 10 dtk per baris.
+
+## ADR-020 — Perangkat uji pindah ke Galaxy Watch6 (2026-12-24)
+
+- **Alasan:** Watch4 Classic (SM-R890) macet di ODIN mode "SVB Fail" setelah update software resmi, sehingga tidak bisa dipakai.
+- **Perangkat pengganti:** Galaxy Watch6 40 mm **SM-R930**, Wear OS 4 / API 33, firmware `R930XXU1AWG1`, CSC XSE. HP tetap Galaxy A23 (SM-A235F).
+- **Health Platform:** bawaan jam 1.5.00.11, sehingga SDK menolak dengan `PLATFORM_OUTDATED`. Setelah diupdate lewat store ke **1.6.05.03**, app tersambung. Firmware **tidak** diupdate.
+- **Tracker:** capability 1.4.01.00.
+  - `PPG_CONTINUOUS` **tidak tersedia**, jadi app memakai `PPG_GREEN` (LEGACY_GREEN), sama seperti di Watch4.
+  - ACC continuous, HR continuous (IBI), ECG on-demand, PPG IR/red, BIA, dan skin temperature tersedia.
+- **Dev mode Health Platform:** di jam, Settings → Apps → Health Platform → tap **judul "Health Platform"** di bagian atas dengan cepat sekitar 10× sampai muncul "[Dev mode]".
+  - Di Watch6 tidak muncul dialog lisensi.
+  - Tanpa Dev mode, PPG langsung gagal dengan `SDK_POLICY_ERROR` dan rekaman berhenti.
+- **Aturan selama penelitian:** firmware jam dan Health Platform **tidak diupdate** selama pengambilan data, supaya data konsisten dan perangkat tidak berisiko rusak lagi.
+- AGENTS.md dan proposal masih menyebut Watch4. Kode tidak bergantung pada model (Watch4 ke atas). Perlu diputuskan bersama pembimbing apakah teks proposal diubah.

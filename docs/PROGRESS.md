@@ -241,3 +241,23 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 - 11.5: laporan PDF.
 - 11.7: UI jam.
 - [DEVICE ✓] tinjau tampilan di HP (A23) dan alur demo lengkap.
+
+## 2026-12-24 — Setup ulang di Galaxy Watch6
+
+**Yang dikerjakan:**
+- Pair ADB nirkabel dengan Watch6 (SM-R930) dan otorisasi USB HP.
+- Install `wear-debug.apk` dan `mobile-debug.apk`.
+- Health Platform diupdate user ke 1.6.05.03; Dev mode diaktifkan. ADR-020.
+
+**Verifikasi di device (log + DB HP):**
+- App jam tersambung ke Health Tracking Service; PPG source LEGACY_GREEN.
+- Rekaman continuous: batch 30 dtk berisi sekitar 750 sampel PPG (≈ 25 Hz).
+  - Batch pertama `flags=3` (celah PPG/ACC saat sensor baru menyala), batch berikutnya `flags=0`.
+  - Batch terkirim lewat ChannelClient.
+- HP menyimpan 1 sesi dan 3 batch ke Room; analisis berjalan (3 window, belum diberi skor karena `thresholds.json` belum ada).
+
+**Tertunda:**
+- [DEVICE ✓] dari user: uji 10 menit dengan jam dipakai (kriteria Tahap 2).
+- Perintah start/stop dari HP (Tahap 4).
+- Rekam ECG di jam lalu cek klasifikasi di HP (`[ecg-model]`).
+- Tinjau tampilan UI baru di HP.
