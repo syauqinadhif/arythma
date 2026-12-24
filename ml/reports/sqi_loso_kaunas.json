@@ -1,0 +1,218 @@
+{
+  "dataset": "Kaunas wrist PPG AF (Zenodo 10.5281/zenodo.23921320, CC BY-NC-SA 4.0)",
+  "criterion": "fewest false requests per non-AF hour with \u2265 95% of training AF patients getting a request during AF",
+  "floors_tried": [
+    0.85,
+    0.86,
+    0.87,
+    0.88,
+    0.89,
+    0.9,
+    0.91,
+    0.92,
+    0.93,
+    0.94,
+    0.95,
+    0.96,
+    0.97,
+    0.98
+  ],
+  "loso_floor_by_subject": {
+    "001": 0.94,
+    "002": 0.94,
+    "003": 0.94,
+    "004": 0.94,
+    "005": 0.94,
+    "006": 0.95,
+    "007": 0.94,
+    "008": 0.95,
+    "009": 0.94,
+    "010": 0.94,
+    "011": 0.94,
+    "012": 0.94,
+    "013": 0.94,
+    "014": 0.94,
+    "015": 0.94,
+    "016": 0.94,
+    "017": 0.94,
+    "018": 0.94,
+    "019": 0.94,
+    "020": 0.94,
+    "021": 0.94,
+    "022": 0.94,
+    "023": 0.94,
+    "026": 0.94,
+    "027": 0.94,
+    "028": 0.94,
+    "029": 0.94,
+    "030": 0.94,
+    "031": 0.94,
+    "032": 0.94,
+    "033": 0.94,
+    "035": 0.94,
+    "036": 0.94,
+    "038": 0.94,
+    "039": 0.94
+  },
+  "loso_floor_range": [
+    0.94,
+    0.95
+  ],
+  "loso_held_out": {
+    "patients_with_af_episode": 23,
+    "patients_hit": 21,
+    "af_episodes": 169,
+    "af_episodes_hit": 71,
+    "false_requests_per_non_af_hour": 0.22978216975806248,
+    "window_sensitivity": 0.9894281595386833,
+    "window_specificity": 0.8462233512057488
+  },
+  "current_floor": 0.8728463321001783,
+  "current_floor_result": {
+    "patients_with_af_episode": 23,
+    "patients_hit": 22,
+    "af_episodes": 169,
+    "af_episodes_hit": 96,
+    "false_requests_per_non_af_hour": 0.6438783242888604,
+    "window_sensitivity": 0.9913922155688623,
+    "window_specificity": 0.728208077266838
+  },
+  "floor_fit_on_all": 0.94,
+  "by_floor_all_subjects": {
+    "0.85": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 22,
+      "af_episodes": 169,
+      "af_episodes_hit": 96,
+      "false_requests_per_non_af_hour": 0.6438783242888604,
+      "window_sensitivity": 0.9913922155688623,
+      "window_specificity": 0.728208077266838
+    },
+    "0.86": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 22,
+      "af_episodes": 169,
+      "af_episodes_hit": 96,
+      "false_requests_per_non_af_hour": 0.6438783242888604,
+      "window_sensitivity": 0.9913922155688623,
+      "window_specificity": 0.728208077266838
+    },
+    "0.87": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 22,
+      "af_episodes": 169,
+      "af_episodes_hit": 96,
+      "false_requests_per_non_af_hour": 0.6438783242888604,
+      "window_sensitivity": 0.9913922155688623,
+      "window_specificity": 0.728208077266838
+    },
+    "0.8728463321001783": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 22,
+      "af_episodes": 169,
+      "af_episodes_hit": 96,
+      "false_requests_per_non_af_hour": 0.6438783242888604,
+      "window_sensitivity": 0.9913922155688623,
+      "window_specificity": 0.728208077266838
+    },
+    "0.88": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 22,
+      "af_episodes": 169,
+      "af_episodes_hit": 94,
+      "false_requests_per_non_af_hour": 0.5801008030678311,
+      "window_sensitivity": 0.9911270236612703,
+      "window_specificity": 0.7413457385418216
+    },
+    "0.89": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 22,
+      "af_episodes": 169,
+      "af_episodes_hit": 92,
+      "false_requests_per_non_af_hour": 0.5032015908778819,
+      "window_sensitivity": 0.9911475138578638,
+      "window_specificity": 0.7591709678360015
+    },
+    "0.9": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 22,
+      "af_episodes": 169,
+      "af_episodes_hit": 89,
+      "false_requests_per_non_af_hour": 0.43576220240971214,
+      "window_sensitivity": 0.9909498286618048,
+      "window_specificity": 0.7766041305376005
+    },
+    "0.91": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 23,
+      "af_episodes": 169,
+      "af_episodes_hit": 88,
+      "false_requests_per_non_af_hour": 0.37442592602010977,
+      "window_sensitivity": 0.9906032700620184,
+      "window_specificity": 0.794106728538283
+    },
+    "0.92": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 23,
+      "af_episodes": 169,
+      "af_episodes_hit": 84,
+      "false_requests_per_non_af_hour": 0.3164463612737195,
+      "window_sensitivity": 0.9908210611256808,
+      "window_specificity": 0.8112702321466995
+    },
+    "0.93": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 23,
+      "af_episodes": 169,
+      "af_episodes_hit": 80,
+      "false_requests_per_non_af_hour": 0.2712833318923208,
+      "window_sensitivity": 0.9900589906051999,
+      "window_specificity": 0.8281468330292121
+    },
+    "0.94": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 22,
+      "af_episodes": 169,
+      "af_episodes_hit": 72,
+      "false_requests_per_non_af_hour": 0.2306976365698476,
+      "window_sensitivity": 0.9894357743097238,
+      "window_specificity": 0.8450904326816735
+    },
+    "0.95": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 21,
+      "af_episodes": 169,
+      "af_episodes_hit": 66,
+      "false_requests_per_non_af_hour": 0.19102740805915952,
+      "window_sensitivity": 0.9885807504078303,
+      "window_specificity": 0.8633915066384793
+    },
+    "0.96": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 20,
+      "af_episodes": 169,
+      "af_episodes_hit": 61,
+      "false_requests_per_non_af_hour": 0.15227264636025656,
+      "window_sensitivity": 0.9874396135265701,
+      "window_specificity": 0.8834024048021707
+    },
+    "0.97": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 19,
+      "af_episodes": 169,
+      "af_episodes_hit": 50,
+      "false_requests_per_non_af_hour": 0.10649930577100107,
+      "window_sensitivity": 0.9851485148514851,
+      "window_specificity": 0.9060052478829563
+    },
+    "0.98": {
+      "patients_with_af_episode": 23,
+      "patients_hit": 14,
+      "af_episodes": 169,
+      "af_episodes_hit": 28,
+      "false_requests_per_non_af_hour": 0.06866001088388321,
+      "window_sensitivity": 0.9837177747625508,
+      "window_specificity": 0.9340483999645421
+    }
+  }
+}
