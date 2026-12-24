@@ -487,5 +487,15 @@ Dicek setelah app jam (Watch6, Android 13 / API 33) dan app HP dipasang ulang.
 
 **Verifikasi:** `python scripts/fit_sqi_kaunas.py` → batas 0,94 (rentang fold 0,94–0,95). Pada pasien yang ditahan: alarm palsu 0,64 → 0,23 per jam, pasien AF terpicu 22/23 → 21/23, kejadian AF terpicu 96 → 71 dari 169.
 
-**Tertunda:** keputusan menerapkan 0,94 ke `thresholds.json` (lewat `write_thresholds.py`, lalu salin ke assets HP).
+**Tertunda:** —
+
+## 2026-12-24 — SQI 0,94 diterapkan ke app
+
+**Yang dikerjakan:** `write_thresholds.py` mengambil `minSqi` dari laporan LOSO Kaunas, lalu menulis ulang `ml/config/thresholds.json` dan `mobile/src/main/assets/models/thresholds.json` (identik). Skrip evaluasi Kaunas menghitung keputusan aturan dari fitur dengan aturan MIMIC, jadi laporannya tidak ikut berubah saat ambang app berubah.
+
+**File berubah:** `ml/scripts/write_thresholds.py`, `ml/scripts/eval_kaunas.py`, `ml/scripts/fit_sqi_kaunas.py`, `ml/tests/test_thresholds_file.py`, `ml/config/thresholds.json`, `mobile/src/main/assets/models/thresholds.json`, `ml/reports/*_kaunas.json`, `docs/DECISIONS.md`.
+
+**Verifikasi:** `pytest` lulus (75). `./gradlew assembleDebug test spotlessCheck lint` exit 0. Keputusan aturan hasil hitung ulang identik dengan kolom `call` (452.661 window). Di rekaman tidur Watch6, 273 dari 274 window bersih tetap dinilai. File replay tidak berubah.
+
+**Tertunda:** pasang build baru di HP (`./gradlew :mobile:installDebug`) dan cek alarm palsu di rekaman Watch berikutnya.
 

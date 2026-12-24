@@ -327,7 +327,7 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
 | Bagian | Nilai | Data |
 |---|---|---|
 | Aturan irama | pNN50 > 0,550 **dan** nRMSSD > 0,134, minimal 15 interval | MIMIC PERform AF (19 AF + 16 non-AF, 1342 window 30 dtk) |
-| Kualitas pulsa (SQI) | median korelasi tiap denyut dengan template ≥ 0,873 | MIMIC PERform AF |
+| Kualitas pulsa (SQI) | median korelasi tiap denyut dengan template ≥ 0,873 (diganti 0,94, ADR-029) | MIMIC PERform AF |
 | Motion gate | `mag_std` ACC ≤ 0,75 m/s² | PPG-DaLiA (15 subjek, 36 jam) + rekaman Watch6 |
 | Episode | 4 dari 5 window bersih terakhir, cooldown 30 menit | simulasi `arythma_ml.episode` (twin `EpisodeEngine`) |
 
@@ -498,5 +498,9 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
 | Sensitivitas / spesifisitas window | 0,991 / 0,728 | 0,989 / 0,846 |
 
   - Pasien yang terlewat: 008 (AF hanya 0,2 jam, juga terlewat di batas sekarang) dan 006 (AF 2,6 jam dari 5,3 jam pemakaian).
-  - **Belum diterapkan ke `thresholds.json`.** Alarm palsu turun hampir 3×, tetapi kejadian AF yang terpicu turun dari 57% ke 42%. Pilihan ini menunggu keputusan user dan pembimbing.
+  - Alarm palsu turun hampir 3×, tetapi kejadian AF yang terpicu turun dari 57% ke 42%.
+  - **Diterapkan atas keputusan user (24 Des):** `minSqi` = 0,94 di `ml/config/thresholds.json` dan salinannya di HP. Nilainya diambil `write_thresholds.py` dari `floor_fit_on_all` di `sqi_loso_kaunas.json`. pNN50, nRMSSD, minimal 15 interval, motion gate, dan 4 dari 5 tetap dari ADR-024.
+  - `eval_kaunas.py` dan `fit_sqi_kaunas.py` sekarang menghitung keputusan aturan dari fitur (hasilnya identik dengan kolom `call` dari `kaunas_windows.py`) dan memakai aturan MIMIC dari `ppi_rule_mimic.json`. Jadi `ppi_rule_kaunas.json` tetap menjadi uji luar aturan ADR-024, dan batas di bawah 0,873 di grid LOSO sekarang dihitung dengan benar.
+  - Data Kaunas sekarang dipakai untuk menyetel SQI, jadi tidak lagi menjadi uji luar untuk aturan baru ini. Angka LOSO di atas adalah perkiraannya. Bukti berikutnya harus datang dari data Watch (Tahap 12–14).
+  - Di rekaman tidur Watch6 (24 Des), median SQI window bersih 0,995 dan persentil 5-nya 0,973. Dengan 0,94, 273 dari 274 window tetap dinilai. File replay tidak berubah (AF 20/20 tidak teratur, sinus 0/20).
 
