@@ -1,7 +1,12 @@
 package com.arythma.mobile.ui
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -74,7 +80,7 @@ private object Routes {
 }
 
 @Composable
-fun AppRoot(viewModel: AppViewModel = hiltViewModel()) {
+fun AppRoot(openRoute: String? = null, onRouteOpened: () -> Unit = {}, viewModel: AppViewModel = hiltViewModel()) {
     val settings by viewModel.state.collectAsStateWithLifecycle()
     val current = settings ?: return
     if (!current.onboardingDone) {
@@ -83,7 +89,27 @@ fun AppRoot(viewModel: AppViewModel = hiltViewModel()) {
         }
         return
     }
-    MainNav(rememberNavController())
+    val nav = rememberNavController()
+    NotificationPermission()
+    LaunchedEffect(openRoute) {
+        if (openRoute != null) {
+            nav.navigate(openRoute) { launchSingleTop = true }
+            onRouteOpened()
+        }
+    }
+    MainNav(nav)
+}
+
+@Composable
+private fun NotificationPermission() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(Unit) {
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!granted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

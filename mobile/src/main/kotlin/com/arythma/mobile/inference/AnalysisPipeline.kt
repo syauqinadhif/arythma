@@ -3,7 +3,10 @@ package com.arythma.mobile.inference
 import android.content.Context
 import com.arythma.mobile.data.db.ArythmaDatabase
 import com.arythma.mobile.data.db.EpisodeEntity
+import com.arythma.mobile.data.db.EpisodeStatus
 import com.arythma.mobile.data.db.WindowResultEntity
+import com.arythma.mobile.notify.Alert
+import com.arythma.mobile.notify.AlertNotifier
 import com.arythma.mobile.settings.SettingsRepository
 import com.arythma.mobile.transport.IncomingListener
 import com.arythma.mobile.transport.WatchCommander
@@ -27,7 +30,8 @@ class AnalysisPipeline @Inject constructor(
     private val db: ArythmaDatabase,
     private val commander: WatchCommander,
     private val ecgClassifier: EcgClassifierProvider,
-    private val settings: SettingsRepository
+    private val settings: SettingsRepository,
+    private val notifier: AlertNotifier
 ) : IncomingListener {
     private val mutex = Mutex()
     private var analyzer: BatchAnalyzer? = null
@@ -54,6 +58,7 @@ class AnalysisPipeline @Inject constructor(
             "ecg ${recording.id}: ${prediction.ecgClass} ${prediction.probabilities} in ${prediction.inferenceMs} ms"
         )
         apply(engine().onEcg(recording.id, recording.startEpochMs, prediction.ecgClass, prediction.probability), null)
+        notifier.show(Alert.ecgResult(recording.id, prediction.ecgClass))
     }
 
     private suspend fun apply(actions: List<EpisodeAction>, sessionId: String?) {
@@ -63,10 +68,15 @@ class AnalysisPipeline @Inject constructor(
                 is EpisodeAction.Updated -> {
                     val existing = db.episodes().get(action.episode.id)
                     db.episodes().upsert(action.episode.toEntity(existing?.sessionId ?: sessionId))
+                    val e = action.episode
+                    if (e.status == EpisodeStatus.INCONCLUSIVE && e.ecgRecordingId == null) {
+                        notifier.show(Alert.ecgMissing(e.id))
+                    }
                 }
                 is EpisodeAction.RequestEcg -> {
                     val result = commander.requestEcg()
                     ArLog.i(SCOPE, "episode ${action.episodeId}: ECG requested ($result)")
+                    notifier.show(Alert.ecgRequested(action.episodeId, result))
                 }
             }
         }

@@ -149,4 +149,18 @@
     <string name="ecg_title">Rekaman ECG</string>
     <string name="ecg_row">%1$s · %2$d sampel @ %3$d Hz · lead-off %4$d%%</string>
     <string name="empty">Belum ada data.</string>
+    <string name="alert_channel_name">Pengingat ECG &amp; hasil skrining</string>
+    <string name="alert_channel_description">Muncul saat irama tidak teratur terlihat berulang dan saat hasil ECG siap.</string>
+    <string name="alert_request_title">Irama tidak teratur terlihat berulang</string>
+    <string name="alert_request_body">Rekam ECG 30 detik di jam: duduk tenang, lalu sentuhkan ujung jari ke tombol atas jam.</string>
+    <string name="alert_request_body_no_watch">Jam tidak terjangkau. Buka Arythma di jam, ketuk Rekam ECG, lalu rekam 30 detik.</string>
+    <string name="alert_missing_title">ECG belum direkam</string>
+    <string name="alert_missing_body">Tidak ada ECG dalam 10 menit setelah pengingat, jadi kejadian ini dicatat \"belum dapat disimpulkan\". Rekam ECG kapan saja dari jam bila perlu.</string>
+    <string name="alert_result_normal_title">Hasil skrining ECG: irama sinus normal</string>
+    <string name="alert_result_af_title">Hasil skrining ECG: pola AF</string>
+    <string name="alert_result_other_title">Hasil skrining ECG: irama lain</string>
+    <string name="alert_result_noisy_title">ECG terlalu berderau untuk dibaca</string>
+    <string name="alert_result_normal_body">Ini hasil model skrining, bukan diagnosis. Ketuk untuk melihat rekamannya.</string>
+    <string name="alert_result_doctor_body">Ini hasil model skrining, bukan diagnosis. Tunjukkan rekaman ini ke dokter Anda.</string>
+    <string name="alert_result_noisy_body">Rekam ulang di jam dengan lengan diam dan ujung jari menempel tetap di tombol atas.</string>
 </resources>
