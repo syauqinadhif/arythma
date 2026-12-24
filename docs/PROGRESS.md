@@ -465,3 +465,19 @@ Dicek setelah app jam (Watch6, Android 13 / API 33) dan app HP dipasang ulang.
 - jam bergetar;
 - ECG berderau tidak menutup kejadian;
 - `ecg_af.json` membuat kejadian berstatus CONFIRMED_AF.
+
+## 2026-12-24 — Dataset AF pergelangan Kaunas dan uji luar aturan PPI (ADR-029)
+
+**Yang dikerjakan:**
+- Mencari dataset PPG pergelangan berlabel AF yang terbuka. Yang dipakai: Zenodo 10.5281/zenodo.23921320 (CC BY-NC-SA 4.0). Pulsewatch tidak publik, DeepBeat dibatasi lewat Synapse, dan PhysioNet "wrist" serta GalaxyPPG tidak berisi AF.
+- Mengunduh 70 file (57 GB) ke `ml/data/kaunas_af_wrist/raw/`. Semuanya cocok dengan MD5 Zenodo.
+- Pembaca dataset, pelabelan window 30 dtk dari anotasi AF per denyut, dan evaluasi aturan PPI, motion gate, serta 4 dari 5 tanpa mengubah ambang.
+
+**File berubah:** `ml/src/arythma_ml/datasets/kaunas_af_wrist.py`, `ml/scripts/kaunas_windows.py`, `ml/scripts/eval_kaunas.py`, `ml/tests/test_kaunas_af_wrist.py`, `ml/reports/ppi_rule_kaunas.json`, `docs/DECISIONS.md` (ADR-006, ADR-029).
+
+**Verifikasi:** `pytest` lulus (75 tes). `python scripts/kaunas_windows.py && python scripts/eval_kaunas.py` → 452.661 window dari 35 pasien. Sensitivitas window 0,991, spesifisitas 0,728. 22 dari 23 pasien AF mendapat permintaan ECG saat AF. Permintaan palsu 0,64 per jam non-AF.
+
+**Tertunda:**
+- Keputusan user/pembimbing: tetap memakai SQI 0,873, atau menyetel ulang dengan leave-one-subject-out pada data ini (batas 0,93 tampak menjanjikan: 0,27 palsu per jam, 23/23 pasien).
+- SQI template yang merugikan AF bisa diganti dengan ukuran kualitas yang tidak bergantung pada bentuk denyut. Perlu keputusan dulu.
+

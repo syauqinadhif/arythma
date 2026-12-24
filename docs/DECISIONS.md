@@ -67,6 +67,7 @@ Kandidat `compileSdk` untuk Tahap 1: **36** (platform tertinggi yang terpasang).
 | DeepBeat (`AshleyLab/deepbeat`, `deepbeat.h5`) | GPL-3.0 (kode); data Synapse syn21985690 non-komersial | Tahap 8 (dibatalkan, ADR-023) |
 | MIMIC PERform AF v2.0 (Zenodo 10.5281/zenodo.15906524) | ODbL, wajib sitasi (Charlton dkk.) | Tahap 7.6 (aturan irama + SQI, ADR-024) |
 | PPG-DaLiA (UCI 495) | CC BY 4.0, wajib sitasi (Reiss dkk. 2019) | Tahap 7.3 (motion gate, ADR-024), 12 |
+| Kaunas wrist PPG AF (Zenodo 10.5281/zenodo.23921320, Bacevičius dkk., Vilnius University / KTU) | CC BY-NC-SA 4.0: non-komersial, wajib sitasi, turunan yang dibagikan memakai lisensi yang sama | Uji luar aturan PPI (ADR-029) |
 | Samsung Health Sensor SDK | Lisensi Samsung, tidak didistribusikan di repo | `wear/` |
 
 **Belum diputuskan:** lisensi repo ini. Repo sudah publik tanpa file `LICENSE`. Kalau kode/bobot turunan DeepBeat (GPL-3.0) masuk ke repo, lisensi repo perlu kompatibel dengan GPL-3.0.
@@ -445,3 +446,44 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
   - ECG NOISY dilampirkan ke kejadian, tetapi kejadian tetap SUSPECTED, sehingga user bisa merekam ulang dalam batas tunggu. Kalau sampai batas tidak ada ECG yang terbaca, kejadian menjadi INCONCLUSIVE dengan ECG berderau terlampir.
   - ECG yang datang setelah batas tunggu tidak lagi menetapkan status. Kejadian dicatat INCONCLUSIVE.
 - **Getar di jam:** UI Samsung hanya menggetarkan notifikasi saat kartunya ditampilkan, sedangkan full-screen intent melewati kartu itu. Di riwayat vibrator jam tidak ada getaran pukul 09:35. Karena itu jam sekarang bergetar sendiri (3 × 500 ms, usage ALARM, izin `VIBRATE`) setiap menerima `request_ecg`. Usage ALARM dipilih supaya getar tetap terasa dalam mode senyap.
+
+## ADR-029 — Uji luar aturan PPI pada data AF pergelangan Kaunas (2026-12-24)
+
+- **Data:** Zenodo 10.5281/zenodo.23921320 (v6), 39 pasien dengan dugaan AF paroksismal, 5–8 hari per pasien. Isinya Holter ECG 500 Hz dengan anotasi AF per denyut, PPG green pergelangan 100 Hz, dan ACC pergelangan 50 Hz (g). Segmen PPG sudah disinkronkan ke jam ECG (`sync_method` beat ±0,05 dtk atau coarse ±1 dtk). Pasien 024, 025, 034, dan 037 tidak punya PPG, jadi yang dipakai 35 pasien. Hanya 1 pasien punya riwayat stroke/TIA. File (57 GB) ada di `ml/data/kaunas_af_wrist/raw/` (di-.gitignore) dan dicek dengan MD5 dari Zenodo.
+- **Cara:**
+  - `arythma_ml.datasets.kaunas_af_wrist` membaca file MATLAB 7.3.
+  - `scripts/kaunas_windows.py` menurunkan PPG 100→25 Hz dan ACC 50→25 Hz (×9,80665 → m/s²), lalu menjalankan `ppi_and_sqi`, motion gate, dan aturan dari `config/thresholds.json` tanpa diubah.
+  - Label window 30 dtk: AF kalau ≥ 90% waktunya AF, non-AF kalau ≤ 10%, selain itu dibuang. Window dibuang kalau ECG putus (RR > 3 dtk) atau PPG mentok di 2²¹−1 (gelang lepas).
+  - `scripts/eval_kaunas.py` menyimulasikan permintaan ECG 4 dari 5 dengan cooldown 30 menit → `ml/reports/ppi_rule_kaunas.json`.
+- **Polaritas:** berbeda dari jam, PPG perangkat ini sudah naik di tiap denyut. Tanpa dibalik, denyut jatuh median 0,19 dtk setelah R-peak (upstroke). Kalau dibalik, 0,43 dtk (sisi turun). Jadi data ini dipakai tanpa dibalik.
+- **Hasil** (452.661 window, 3.764 jam, 35 pasien):
+
+| | Nilai |
+|---|---|
+| Window AF yang dinilai (lolos gate, ≥ 15 interval, SQI ≥ 0,873) | 22,8% |
+| Window non-AF yang dinilai | 36,7% |
+| Sensitivitas window yang dinilai | 0,991 |
+| Spesifisitas window yang dinilai | 0,728 |
+| Pembanding: aturan yang sama pada RR ECG | sensitivitas 0,964, spesifisitas 0,888 |
+| Kejadian AF ≥ 5 menit yang memicu permintaan ECG | 96 dari 169 |
+| Pasien dengan kejadian AF yang mendapat permintaan saat AF | 22 dari 23 |
+| Median waktu ke permintaan pertama | 15,8 menit |
+| Permintaan ECG palsu | 0,64 per jam non-AF (median per pasien 0,67) |
+
+- **Pembacaan:**
+  - Kalau window dinilai, aturan hampir tidak melewatkan AF. Masalahnya ada di cakupan dan alarm palsu.
+  - SQI template merugikan AF. Bentuk denyut berubah-ubah saat AF, sehingga di window bersih median SQI AF 0,78 vs non-AF 0,88. 62% window AF bersih dibuang karena SQI, sedangkan non-AF 46%.
+  - Window non-AF yang salah ditandai kebanyakan bukan ektopik di ECG. SQI-nya lebih rendah (0,92 vs 0,99 pada 2 pasien pertama), jadi yang lolos ke aturan adalah PPG yang kurang bersih.
+  - Alarm palsu 0,64 per jam hampir dua kali lipat perkiraan DaLiA (0,36 per jam, ADR-024). Data ini rekaman harian 24 jam dari pasien dengan banyak ektopik: spesifisitas RR ECG sendiri hanya 0,888.
+- **Eksplorasi batas SQI (tidak diterapkan; dipilih pada data uji, jadi bukan hasil validasi):**
+
+| Batas SQI | Spesifisitas | Kejadian AF terpicu | Pasien AF terpicu | Palsu per jam |
+|---|---|---|---|---|
+| 0,873 (sekarang) | 0,728 | 96/169 | 22/23 | 0,64 |
+| 0,90 | 0,777 | 89/169 | 22/23 | 0,44 |
+| 0,93 | 0,828 | 80/169 | 23/23 | 0,27 |
+| 0,95 | 0,863 | 66/169 | 21/23 | 0,19 |
+
+- **Keputusan:** ambang di `thresholds.json` tidak diubah. Mengganti SQI atau aturan adalah keputusan riset untuk user dan pembimbing. Kalau ambang disetel ulang dengan data ini, setelannya harus memakai leave-one-subject-out, dan data ini tidak lagi menjadi uji luar.
+- **Lisensi:** CC BY-NC-SA 4.0. Pakai hanya untuk riset non-komersial dengan sitasi. Model atau ambang yang dilatih dari data ini dan dibagikan kemungkinan harus memakai lisensi yang sama. File data tidak didistribusikan lewat repo. Laporan hanya berisi angka agregat.
+
