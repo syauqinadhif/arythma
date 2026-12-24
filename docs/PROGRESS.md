@@ -499,3 +499,17 @@ Dicek setelah app jam (Watch6, Android 13 / API 33) dan app HP dipasang ulang.
 
 **Tertunda:** pasang build baru di HP (`./gradlew :mobile:installDebug`) dan cek alarm palsu di rekaman Watch berikutnya.
 
+## 2026-12-24 — Replay ulang di device setelah ADR-028 (kriteria demo Tahap 10)
+
+**Hasil (Watch6 + A23, 15:25):**
+- Replay `ppg_af` membuat kejadian, dan permintaan ECG terkirim 4 dtk setelah replay mulai.
+- Jam bergetar 3 × 500 ms (usage ALARM, 2 dtk penuh di riwayat vibrator) dan membuka layar ECG. User mengonfirmasi getarnya terasa.
+- ECG user masuk 2,5 menit setelah permintaan, NORMAL 0,97. Kejadian menjadi NOT_AF, dan notifikasi kejadian serta hasil ECG muncul di HP.
+- Replay `ecg_af` dibaca AF 0,99. Karena kejadian sudah tertutup, ECG ini tersimpan tanpa kejadian.
+
+**Catatan:**
+- Cabang ECG NOISY belum teruji di device. Jam mengulang perekaman setiap jari lepas (3 kali di tes ini), jadi ECG yang sampai ke HP sudah utuh.
+- `scale: 0.00` di `dumpsys vibrator_manager` muncul di semua getaran jam, termasuk getaran sistem. Itu format log Samsung, bukan getaran yang diredam.
+
+**Status:** kriteria [DEVICE ✓] Tahap 10 dicentang. 11.7 tetap "sebagian" karena Tile belum ada.
+
