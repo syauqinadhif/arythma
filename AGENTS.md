@@ -139,7 +139,7 @@ Semua path & payload didefinisikan di `shared/` dan diserialisasi dengan `kotlin
 
 | Path | Arah | Isi |
 |---|---|---|
-| `/arythma/v1/batch` | jam → HP (`ChannelClient`) | `SensorBatch { seq, sessionId, startEpochMs, ppgGreen: IntArray/FloatArray, acc: x,y,z arrays, ibiMs: IntArray, flags }` |
+| `/arythma/v1/batch` | jam → HP (`ChannelClient`) | `SensorBatch { seq, sessionId, startEpochMs, ppgGreen: IntArray/FloatArray, acc: x,y,z arrays, ibiMs: IntArray, flags, ppgGapIndex }` |
 | `/arythma/v1/ecg` | jam → HP (`ChannelClient`) | `EcgRecording { id, startEpochMs, sampleHz, samples, leadOffFlags }` |
 | `/arythma/v1/cmd/start` · `/stop` | HP → jam (`MessageClient`) | mulai/berhenti monitoring + skema (continuous/interval) |
 | `/arythma/v1/cmd/request_ecg` | HP → jam (`MessageClient`) | minta user merekam ECG (jam bergetar + buka layar ECG) |

@@ -369,3 +369,35 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 - Cek celah buatan pada 243 window tidur nyata (lihat ADR-025).
 
 **Tertunda:** perlu dicek di jam bahwa batch baru membawa `ppgGapIndex` dan window `flags=3` kini dinilai (pasang ulang app jam dan HP).
+
+## 2026-12-24 — Latensi batch, notifikasi HP, layar ECG terbuka sendiri
+
+**1. Latensi kirim saat layar mati** (ADR-026)
+- Batch di rekaman tidur tiba berkelompok, dan dua di antaranya tertahan ±725 dtk, yaitu batas paksa 12 menit.
+- Penyebabnya: `BatchAssembler` menunggu stream HR, yang saat layar mati dikirim platform per ~10 menit.
+- Perbaikan: HR kini hanya ditunggu 5 dtk waktu-data. HR yang terlambat dibuang (IBI Samsung tidak dipakai).
+- File: `wear/.../BatchAssembler.kt`, `BatchAssemblerTest`, `RecordingEngineTest` (data dikirim per detik bergantian, seperti di jam).
+
+**2. Notifikasi di HP** (`mobile/.../notify/`)
+- **Saat episode meminta ECG:** "Irama tidak teratur terlihat berulang", berisi cara merekam. Kalau jam tidak terjangkau, teksnya menyuruh membuka Arythma di jam. Ketuk → detail kejadian.
+- **10 menit tanpa ECG:** "ECG belum direkam". Notifikasi ini menggantikan notifikasi permintaan untuk kejadian yang sama.
+- **Hasil ECG siap:** judul per kelas (normal / pola AF / irama lain / berderau). Tiap teks menyebut "bukan diagnosis"; untuk AF dan irama lain: "tunjukkan rekaman ini ke dokter". Ketuk → viewer ECG.
+- Izin `POST_NOTIFICATIONS` diminta sekali setelah onboarding. Channel: "Pengingat ECG & hasil skrining" (prioritas tinggi).
+- File: `Alert.kt`, `AlertNotifier.kt`, `AnalysisPipeline.kt`, `MainActivity.kt` (extra route + `onNewIntent`), `AppRoot.kt`, `AndroidManifest.xml`, `strings.xml`, `ic_stat_pulse.xml`, `AlertTest`.
+
+**3. Layar ECG di jam terbuka sendiri** (11.7 sebagian)
+- `EcgActivity` kini `showWhenLocked` dan `turnScreenOn`, supaya full-screen intent bisa menyalakan layar dan membuka layar ECG.
+- Di Android 14+, full-screen intent hanya otomatis untuk app telepon/alarm.
+  - Jam mencatat `full-screen allowed=` di log setiap ada permintaan ECG.
+  - Kalau belum diizinkan, layar utama app jam menampilkan tombol "Izinkan layar ECG terbuka sendiri", yang membuka pengaturan izinnya. Tombol hanya muncul bila jam punya layar pengaturan itu.
+- File: `FullScreenAccess.kt`, `WatchNotifications.kt`, `MainActivity.kt`, `SensorDebugScreen.kt`, `AndroidManifest.xml`, `strings.xml`.
+
+**Verifikasi:**
+- `./gradlew assembleDebug test spotlessCheck lint` lulus, lint mobile dan wear 0 isu.
+- `pytest` lulus.
+
+**Tertunda [DEVICE]:** pasang ulang app jam dan HP, lalu cek:
+- latensi batch saat layar mati;
+- window `flags=3` kini dinilai;
+- notifikasi HP muncul (tombol "Rekam ECG sekarang" memicu permintaan, tapi notifikasi permintaan hanya muncul dari episode; hasil ECG bisa dites dengan merekam ECG manual);
+- layar ECG di jam terbuka sendiri saat layar mati.
