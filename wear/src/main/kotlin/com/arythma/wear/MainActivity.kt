@@ -20,9 +20,16 @@ import com.arythma.wear.debug.SensorDebugScreen
 import com.arythma.wear.debug.SensorDebugViewModel
 import com.arythma.wear.ecg.EcgActivity
 import com.arythma.wear.sensor.SensorPermissions
+import com.arythma.wear.transport.FullScreenAccess
 
 class MainActivity : ComponentActivity() {
     private val viewModel: SensorDebugViewModel by viewModels()
+    private var fullScreenSettings by mutableStateOf<Intent?>(null)
+
+    override fun onResume() {
+        super.onResume()
+        fullScreenSettings = if (FullScreenAccess.isAllowed(this)) null else FullScreenAccess.settingsIntent(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,7 +71,8 @@ class MainActivity : ComponentActivity() {
                     onResolve = { viewModel.resolve(this) },
                     onToggle = viewModel::toggle,
                     onToggleRecording = viewModel::toggleBackgroundRecording,
-                    onRecordEcg = { startActivity(Intent(this, EcgActivity::class.java)) }
+                    onRecordEcg = { startActivity(Intent(this, EcgActivity::class.java)) },
+                    onAllowEcgPopup = fullScreenSettings?.let { intent -> { startActivity(intent) } }
                 )
             }
         }

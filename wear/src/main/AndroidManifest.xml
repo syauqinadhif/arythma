@@ -47,7 +47,9 @@
         <activity
             android:name=".ecg.EcgActivity"
             android:exported="false"
-            android:taskAffinity="" />
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:turnScreenOn="true" />
 
         <service
             android:name=".recording.RecordingService"

@@ -32,7 +32,8 @@ fun SensorDebugScreen(
     onResolve: () -> Unit,
     onToggle: () -> Unit,
     onToggleRecording: () -> Unit,
-    onRecordEcg: () -> Unit
+    onRecordEcg: () -> Unit,
+    onAllowEcgPopup: (() -> Unit)? = null
 ) {
     ScalingLazyColumn(
         modifier = Modifier.fillMaxWidth(),
@@ -55,6 +56,9 @@ fun SensorDebugScreen(
                 )
             }
             item { ActionChip(R.string.action_record_ecg, onRecordEcg) }
+            if (onAllowEcgPopup != null) {
+                item { ActionChip(R.string.action_allow_ecg_popup, onAllowEcgPopup) }
+            }
             if (recording == null) {
                 item { ActionChip(if (ui.running) R.string.action_stop else R.string.action_start, onToggle) }
             }

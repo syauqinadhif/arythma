@@ -28,6 +28,7 @@
     <string name="action_record_start">Rekam di latar</string>
     <string name="action_record_stop">Hentikan rekaman</string>
     <string name="action_record_ecg">Rekam ECG</string>
+    <string name="action_allow_ecg_popup">Izinkan layar ECG terbuka sendiri</string>
     <string name="recording_state">Rekaman: %1$s · antrean %2$d</string>
 
     <string name="ecg_instruction">Duduk tenang, letakkan lengan di meja, lalu tekan Mulai.</string>

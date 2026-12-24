@@ -23,6 +23,7 @@ object WatchNotifications {
     private val VIBRATION = longArrayOf(0, 400, 200, 400)
 
     fun showEcgRequest(context: Context) {
+        ArLog.i("notify", "ecg request, full-screen allowed=${FullScreenAccess.isAllowed(context)}")
         val open = PendingIntent.getActivity(
             context,
             ID_ECG_REQUEST,
