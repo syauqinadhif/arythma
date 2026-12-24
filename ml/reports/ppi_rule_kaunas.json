@@ -1,0 +1,493 @@
+{
+  "dataset": "Kaunas wrist PPG AF (Zenodo 10.5281/zenodo.23921320, CC BY-NC-SA 4.0), PPG 100\u219225 Hz, ACC 50\u219225 Hz",
+  "method": "ppi_rule_v1 and motion gate from config/thresholds.json, unchanged",
+  "labels": {
+    "af_min_frac": 0.9,
+    "non_af_max_frac": 0.1,
+    "max_ecg_rr_s": 3.0
+  },
+  "windows_total": 488476,
+  "windows_with_ecg": 469093,
+  "windows_with_ecg_and_worn": 452661,
+  "subjects": 35,
+  "window": {
+    "af": {
+      "windows": 58480,
+      "hours": 487.3333333333333,
+      "clean_fraction": 0.7520861833105336,
+      "scored_fraction": 0.22845417236662108,
+      "irregular_fraction_of_scored": 0.9913922155688623
+    },
+    "non_af": {
+      "windows": 393242,
+      "hours": 3277.016666666667,
+      "clean_fraction": 0.7278825761236084,
+      "scored_fraction": 0.36702844558821285,
+      "irregular_fraction_of_scored": 0.271791922733162
+    },
+    "sensitivity_scored": 0.9913922155688623,
+    "specificity_scored": 0.728208077266838
+  },
+  "ecg_rr_reference": {
+    "af": {
+      "windows": 58480,
+      "hours": 487.3333333333333,
+      "clean_fraction": 0.7520861833105336,
+      "scored_fraction": 0.9999658002735978,
+      "irregular_fraction_of_scored": 0.9639693559971271
+    },
+    "non_af": {
+      "windows": 393242,
+      "hours": 3277.016666666667,
+      "clean_fraction": 0.7278825761236084,
+      "scored_fraction": 0.9999771133297054,
+      "irregular_fraction_of_scored": 0.11201247097776636
+    },
+    "sensitivity_scored": 0.9639693559971271,
+    "specificity_scored": 0.8879875290222337
+  },
+  "episode": {
+    "af_episodes_min_5_min": 169,
+    "af_episodes_with_request": 96,
+    "subjects_with_af_episode": 23,
+    "subjects_with_af_episode_and_request_in_af": 22,
+    "first_request_min_median": 15.75,
+    "false_requests_per_non_af_hour": 0.6438783242888603,
+    "false_requests_per_non_af_hour_by_subject_median": 0.6730769230769231,
+    "subjects": [
+      {
+        "subject": "001",
+        "worn_hours": 153.56666666666666,
+        "af_hours": 33.291666666666664,
+        "requests": 108,
+        "requests_in_af": 38,
+        "false_requests": 70,
+        "false_requests_per_non_af_hour": 0.5821609259130918,
+        "af_episodes": 5
+      },
+      {
+        "subject": "002",
+        "worn_hours": 125.10833333333333,
+        "af_hours": 3.2916666666666665,
+        "requests": 64,
+        "requests_in_af": 5,
+        "false_requests": 59,
+        "false_requests_per_non_af_hour": 0.4845001026483268,
+        "af_episodes": 2
+      },
+      {
+        "subject": "003",
+        "worn_hours": 133.125,
+        "af_hours": 31.266666666666666,
+        "requests": 76,
+        "requests_in_af": 13,
+        "false_requests": 63,
+        "false_requests_per_non_af_hour": 0.6185567010309279,
+        "af_episodes": 3
+      },
+      {
+        "subject": "004",
+        "worn_hours": 144.025,
+        "af_hours": 0.008333333333333333,
+        "requests": 56,
+        "requests_in_af": 0,
+        "false_requests": 56,
+        "false_requests_per_non_af_hour": 0.38886638504716164,
+        "af_episodes": 0
+      },
+      {
+        "subject": "005",
+        "worn_hours": 88.025,
+        "af_hours": 9.616666666666667,
+        "requests": 67,
+        "requests_in_af": 10,
+        "false_requests": 56,
+        "false_requests_per_non_af_hour": 0.7157311747789967,
+        "af_episodes": 7
+      },
+      {
+        "subject": "006",
+        "worn_hours": 5.3,
+        "af_hours": 2.5833333333333335,
+        "requests": 7,
+        "requests_in_af": 4,
+        "false_requests": 3,
+        "false_requests_per_non_af_hour": 1.1042944785276072,
+        "af_episodes": 1
+      },
+      {
+        "subject": "007",
+        "worn_hours": 119.99166666666666,
+        "af_hours": 0.0,
+        "requests": 119,
+        "requests_in_af": 0,
+        "false_requests": 119,
+        "false_requests_per_non_af_hour": 0.9918733069389457,
+        "af_episodes": 0
+      },
+      {
+        "subject": "008",
+        "worn_hours": 97.45,
+        "af_hours": 0.23333333333333334,
+        "requests": 115,
+        "requests_in_af": 0,
+        "false_requests": 113,
+        "false_requests_per_non_af_hour": 1.166351281610184,
+        "af_episodes": 1
+      },
+      {
+        "subject": "009",
+        "worn_hours": 80.525,
+        "af_hours": 1.2583333333333333,
+        "requests": 25,
+        "requests_in_af": 2,
+        "false_requests": 23,
+        "false_requests_per_non_af_hour": 0.2912621359223301,
+        "af_episodes": 2
+      },
+      {
+        "subject": "010",
+        "worn_hours": 126.89166666666667,
+        "af_hours": 27.633333333333333,
+        "requests": 85,
+        "requests_in_af": 40,
+        "false_requests": 45,
+        "false_requests_per_non_af_hour": 0.45512010113780027,
+        "af_episodes": 20
+      },
+      {
+        "subject": "011",
+        "worn_hours": 118.20833333333333,
+        "af_hours": 0.03333333333333333,
+        "requests": 70,
+        "requests_in_af": 0,
+        "false_requests": 69,
+        "false_requests_per_non_af_hour": 0.5844980940279543,
+        "af_episodes": 0
+      },
+      {
+        "subject": "012",
+        "worn_hours": 46.03333333333333,
+        "af_hours": 0.0,
+        "requests": 42,
+        "requests_in_af": 0,
+        "false_requests": 42,
+        "false_requests_per_non_af_hour": 0.9125475285171103,
+        "af_episodes": 0
+      },
+      {
+        "subject": "013",
+        "worn_hours": 73.88333333333334,
+        "af_hours": 16.75,
+        "requests": 104,
+        "requests_in_af": 34,
+        "false_requests": 70,
+        "false_requests_per_non_af_hour": 1.2284293653114946,
+        "af_episodes": 8
+      },
+      {
+        "subject": "014",
+        "worn_hours": 125.25833333333334,
+        "af_hours": 35.63333333333333,
+        "requests": 96,
+        "requests_in_af": 41,
+        "false_requests": 55,
+        "false_requests_per_non_af_hour": 0.6142391810144253,
+        "af_episodes": 6
+      },
+      {
+        "subject": "015",
+        "worn_hours": 122.4,
+        "af_hours": 8.558333333333334,
+        "requests": 66,
+        "requests_in_af": 6,
+        "false_requests": 52,
+        "false_requests_per_non_af_hour": 0.4712279111916629,
+        "af_episodes": 33
+      },
+      {
+        "subject": "016",
+        "worn_hours": 133.66666666666666,
+        "af_hours": 100.69166666666666,
+        "requests": 162,
+        "requests_in_af": 108,
+        "false_requests": 54,
+        "false_requests_per_non_af_hour": 1.6376042456406368,
+        "af_episodes": 7
+      },
+      {
+        "subject": "017",
+        "worn_hours": 116.54166666666667,
+        "af_hours": 23.058333333333334,
+        "requests": 47,
+        "requests_in_af": 17,
+        "false_requests": 30,
+        "false_requests_per_non_af_hour": 0.3217445705603718,
+        "af_episodes": 5
+      },
+      {
+        "subject": "018",
+        "worn_hours": 141.23333333333332,
+        "af_hours": 0.075,
+        "requests": 14,
+        "requests_in_af": 0,
+        "false_requests": 14,
+        "false_requests_per_non_af_hour": 0.0991911200330637,
+        "af_episodes": 0
+      },
+      {
+        "subject": "019",
+        "worn_hours": 110.54166666666667,
+        "af_hours": 8.758333333333333,
+        "requests": 83,
+        "requests_in_af": 10,
+        "false_requests": 73,
+        "false_requests_per_non_af_hour": 0.7184450094316411,
+        "af_episodes": 9
+      },
+      {
+        "subject": "020",
+        "worn_hours": 141.24166666666667,
+        "af_hours": 0.0,
+        "requests": 135,
+        "requests_in_af": 0,
+        "false_requests": 135,
+        "false_requests_per_non_af_hour": 0.9558649988199198,
+        "af_episodes": 0
+      },
+      {
+        "subject": "021",
+        "worn_hours": 147.26666666666668,
+        "af_hours": 0.0,
+        "requests": 118,
+        "requests_in_af": 0,
+        "false_requests": 118,
+        "false_requests_per_non_af_hour": 0.8014943114280862,
+        "af_episodes": 0
+      },
+      {
+        "subject": "022",
+        "worn_hours": 148.76666666666668,
+        "af_hours": 3.1416666666666666,
+        "requests": 102,
+        "requests_in_af": 4,
+        "false_requests": 98,
+        "false_requests_per_non_af_hour": 0.6730769230769231,
+        "af_episodes": 1
+      },
+      {
+        "subject": "023",
+        "worn_hours": 112.41666666666667,
+        "af_hours": 1.05,
+        "requests": 29,
+        "requests_in_af": 2,
+        "false_requests": 27,
+        "false_requests_per_non_af_hour": 0.2431702191534074,
+        "af_episodes": 2
+      },
+      {
+        "subject": "026",
+        "worn_hours": 151.38333333333333,
+        "af_hours": 26.533333333333335,
+        "requests": 57,
+        "requests_in_af": 25,
+        "false_requests": 31,
+        "false_requests_per_non_af_hour": 0.251368335698358,
+        "af_episodes": 36
+      },
+      {
+        "subject": "027",
+        "worn_hours": 109.36666666666666,
+        "af_hours": 0.0,
+        "requests": 59,
+        "requests_in_af": 0,
+        "false_requests": 59,
+        "false_requests_per_non_af_hour": 0.5394696738799147,
+        "af_episodes": 0
+      },
+      {
+        "subject": "028",
+        "worn_hours": 29.108333333333334,
+        "af_hours": 0.0,
+        "requests": 0,
+        "requests_in_af": 0,
+        "false_requests": 0,
+        "false_requests_per_non_af_hour": 0.0,
+        "af_episodes": 0
+      },
+      {
+        "subject": "029",
+        "worn_hours": 100.10833333333333,
+        "af_hours": 0.0,
+        "requests": 100,
+        "requests_in_af": 0,
+        "false_requests": 100,
+        "false_requests_per_non_af_hour": 0.9989178390077416,
+        "af_episodes": 0
+      },
+      {
+        "subject": "030",
+        "worn_hours": 56.06666666666667,
+        "af_hours": 8.666666666666666,
+        "requests": 62,
+        "requests_in_af": 16,
+        "false_requests": 46,
+        "false_requests_per_non_af_hour": 0.9709762532981531,
+        "af_episodes": 2
+      },
+      {
+        "subject": "031",
+        "worn_hours": 26.25,
+        "af_hours": 0.0,
+        "requests": 4,
+        "requests_in_af": 0,
+        "false_requests": 4,
+        "false_requests_per_non_af_hour": 0.1523809523809524,
+        "af_episodes": 0
+      },
+      {
+        "subject": "032",
+        "worn_hours": 110.93333333333334,
+        "af_hours": 0.0,
+        "requests": 66,
+        "requests_in_af": 0,
+        "false_requests": 66,
+        "false_requests_per_non_af_hour": 0.594951923076923,
+        "af_episodes": 0
+      },
+      {
+        "subject": "033",
+        "worn_hours": 139.85,
+        "af_hours": 14.7,
+        "requests": 125,
+        "requests_in_af": 21,
+        "false_requests": 104,
+        "false_requests_per_non_af_hour": 0.8323884479423731,
+        "af_episodes": 2
+      },
+      {
+        "subject": "035",
+        "worn_hours": 119.05833333333334,
+        "af_hours": 39.6,
+        "requests": 86,
+        "requests_in_af": 21,
+        "false_requests": 65,
+        "false_requests_per_non_af_hour": 0.8182104269380048,
+        "af_episodes": 7
+      },
+      {
+        "subject": "036",
+        "worn_hours": 134.79166666666666,
+        "af_hours": 17.7,
+        "requests": 109,
+        "requests_in_af": 10,
+        "false_requests": 99,
+        "false_requests_per_non_af_hour": 0.845732184808144,
+        "af_episodes": 2
+      },
+      {
+        "subject": "038",
+        "worn_hours": 65.84166666666667,
+        "af_hours": 46.34166666666667,
+        "requests": 79,
+        "requests_in_af": 57,
+        "false_requests": 22,
+        "false_requests_per_non_af_hour": 1.1296534017971758,
+        "af_episodes": 6
+      },
+      {
+        "subject": "039",
+        "worn_hours": 117.95,
+        "af_hours": 26.858333333333334,
+        "requests": 116,
+        "requests_in_af": 46,
+        "false_requests": 70,
+        "false_requests_per_non_af_hour": 0.7684566828286524,
+        "af_episodes": 2
+      }
+    ]
+  },
+  "exploratory_sqi_floor_not_adopted": {
+    "0.9": {
+      "window": {
+        "af": {
+          "windows": 58480,
+          "hours": 487.3333333333333,
+          "clean_fraction": 0.7520861833105336,
+          "scored_fraction": 0.19461354309165527,
+          "irregular_fraction_of_scored": 0.9909498286618048
+        },
+        "non_af": {
+          "windows": 393242,
+          "hours": 3277.016666666667,
+          "clean_fraction": 0.7278825761236084,
+          "scored_fraction": 0.3387303492505887,
+          "irregular_fraction_of_scored": 0.2233958694623995
+        },
+        "sensitivity_scored": 0.9909498286618048,
+        "specificity_scored": 0.7766041305376005
+      },
+      "af_episodes_min_5_min": 169,
+      "af_episodes_with_request": 89,
+      "subjects_with_af_episode": 23,
+      "subjects_with_af_episode_and_request_in_af": 22,
+      "first_request_min_median": 15.5,
+      "false_requests_per_non_af_hour": 0.4357622024097121,
+      "false_requests_per_non_af_hour_by_subject_median": 0.4171621992498399
+    },
+    "0.93": {
+      "window": {
+        "af": {
+          "windows": 58480,
+          "hours": 487.3333333333333,
+          "clean_fraction": 0.7520861833105336,
+          "scored_fraction": 0.15653214774281807,
+          "irregular_fraction_of_scored": 0.9900589906051999
+        },
+        "non_af": {
+          "windows": 393242,
+          "hours": 3277.016666666667,
+          "clean_fraction": 0.7278825761236084,
+          "scored_fraction": 0.30938200904277774,
+          "irregular_fraction_of_scored": 0.17185316697078792
+        },
+        "sensitivity_scored": 0.9900589906051999,
+        "specificity_scored": 0.8281468330292121
+      },
+      "af_episodes_min_5_min": 169,
+      "af_episodes_with_request": 80,
+      "subjects_with_af_episode": 23,
+      "subjects_with_af_episode_and_request_in_af": 23,
+      "first_request_min_median": 13.0,
+      "false_requests_per_non_af_hour": 0.27128333189232073,
+      "false_requests_per_non_af_hour_by_subject_median": 0.20604395604395606
+    },
+    "0.95": {
+      "window": {
+        "af": {
+          "windows": 58480,
+          "hours": 487.3333333333333,
+          "clean_fraction": 0.7520861833105336,
+          "scored_fraction": 0.12578659370725034,
+          "irregular_fraction_of_scored": 0.9885807504078303
+        },
+        "non_af": {
+          "windows": 393242,
+          "hours": 3277.016666666667,
+          "clean_fraction": 0.7278825761236084,
+          "scored_fraction": 0.28748963742428324,
+          "irregular_fraction_of_scored": 0.1366084933615207
+        },
+        "sensitivity_scored": 0.9885807504078303,
+        "specificity_scored": 0.8633915066384793
+      },
+      "af_episodes_min_5_min": 169,
+      "af_episodes_with_request": 66,
+      "subjects_with_af_episode": 23,
+      "subjects_with_af_episode_and_request_in_af": 21,
+      "first_request_min_median": 16.75,
+      "false_requests_per_non_af_hour": 0.1910274080591595,
+      "false_requests_per_non_af_hour_by_subject_median": 0.1394226472428278
+    }
+  }
+}
