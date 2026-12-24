@@ -481,3 +481,11 @@ Dicek setelah app jam (Watch6, Android 13 / API 33) dan app HP dipasang ulang.
 - Keputusan user/pembimbing: tetap memakai SQI 0,873, atau menyetel ulang dengan leave-one-subject-out pada data ini (batas 0,93 tampak menjanjikan: 0,27 palsu per jam, 23/23 pasien).
 - SQI template yang merugikan AF bisa diganti dengan ukuran kualitas yang tidak bergantung pada bentuk denyut. Perlu keputusan dulu.
 
+## 2026-12-24 — Setel ulang SQI dengan leave-one-subject-out di data Kaunas
+
+**File berubah:** `ml/scripts/fit_sqi_kaunas.py`, `ml/reports/sqi_loso_kaunas.json`, `docs/DECISIONS.md` (ADR-029).
+
+**Verifikasi:** `python scripts/fit_sqi_kaunas.py` → batas 0,94 (rentang fold 0,94–0,95). Pada pasien yang ditahan: alarm palsu 0,64 → 0,23 per jam, pasien AF terpicu 22/23 → 21/23, kejadian AF terpicu 96 → 71 dari 169.
+
+**Tertunda:** keputusan menerapkan 0,94 ke `thresholds.json` (lewat `write_thresholds.py`, lalu salin ke assets HP).
+

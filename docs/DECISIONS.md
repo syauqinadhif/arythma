@@ -486,4 +486,17 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
 
 - **Keputusan:** ambang di `thresholds.json` tidak diubah. Mengganti SQI atau aturan adalah keputusan riset untuk user dan pembimbing. Kalau ambang disetel ulang dengan data ini, setelannya harus memakai leave-one-subject-out, dan data ini tidak lagi menjadi uji luar.
 - **Lisensi:** CC BY-NC-SA 4.0. Pakai hanya untuk riset non-komersial dengan sitasi. Model atau ambang yang dilatih dari data ini dan dibagikan kemungkinan harus memakai lisensi yang sama. File data tidak didistribusikan lewat repo. Laporan hanya berisi angka agregat.
+- **Setel ulang SQI dengan leave-one-subject-out** (`ml/scripts/fit_sqi_kaunas.py` → `ml/reports/sqi_loso_kaunas.json`):
+  - Kriteria per fold: dari batas 0,85–0,98, pilih yang alarm palsunya paling sedikit, dengan syarat ≥ 95% pasien AF di data latih tetap mendapat permintaan ECG saat AF. Bagian lain aturan tidak diubah.
+  - Batas terpilih 0,94 di 33 fold dan 0,95 di 2 fold. Kalau disetel di semua pasien, hasilnya 0,94.
+
+| Pada pasien yang ditahan (LOSO) | SQI 0,873 (sekarang) | SQI hasil LOSO |
+|---|---|---|
+| Permintaan ECG palsu per jam non-AF | 0,64 | 0,23 |
+| Pasien AF yang terpicu saat AF | 22/23 | 21/23 |
+| Kejadian AF ≥ 5 menit yang terpicu | 96/169 | 71/169 |
+| Sensitivitas / spesifisitas window | 0,991 / 0,728 | 0,989 / 0,846 |
+
+  - Pasien yang terlewat: 008 (AF hanya 0,2 jam, juga terlewat di batas sekarang) dan 006 (AF 2,6 jam dari 5,3 jam pemakaian).
+  - **Belum diterapkan ke `thresholds.json`.** Alarm palsu turun hampir 3×, tetapi kejadian AF yang terpicu turun dari 57% ke 42%. Pilihan ini menunggu keputusan user dan pembimbing.
 
