@@ -2,7 +2,7 @@
 
 Per fold the floor is the one with the fewest false ECG requests per non-AF hour among those that still give
 at least ``MIN_PATIENT_SENS`` of the training patients with an AF episode a request during AF. The rest of
-``ppi_rule_v1`` (pNN50, nRMSSD, minimum beats, motion gate, 4 of 5) stays as in ``config/thresholds.json``.
+``ppi_rule_v1`` (pNN50, nRMSSD, minimum beats, motion gate, 4 of 5) stays as fitted on MIMIC (ADR-024).
 """
 
 from __future__ import annotations
@@ -13,20 +13,19 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from eval_kaunas import episode_summary, load
+from eval_kaunas import episode_summary, load, mimic_rule, with_rule
 
 from arythma_ml.config import ML_ROOT
 from arythma_ml.episode import EpisodeRule
-from arythma_ml.rules import load_thresholds
 
 FLOORS = tuple(round(f, 2) for f in np.arange(0.85, 0.981, 0.01))
 MIN_PATIENT_SENS = 0.95
 
 
-def per_subject(d: pd.DataFrame, current: float, rule: EpisodeRule) -> pd.DataFrame:
+def per_subject(d: pd.DataFrame, r: dict, rule: EpisodeRule) -> pd.DataFrame:
     rows = []
-    for floor in sorted({current, *FLOORS}):
-        x = d.assign(scored=d.scored & (d.ppi_sqi >= floor), p=d.p & (d.ppi_sqi >= floor))
+    for floor in sorted({r["min_sqi"], *FLOORS}):
+        x = with_rule(d, r, floor)
         for s, g in x.groupby("subject"):
             e = episode_summary(g, rule)
             sc = g[g.scored]
@@ -60,11 +59,11 @@ def main() -> None:
     ap.add_argument("--windows", default=str(ML_ROOT / "data" / "kaunas_af_wrist" / "windows.csv"))
     ap.add_argument("--out", default=str(ML_ROOT / "reports" / "sqi_loso_kaunas.json"))
     a = ap.parse_args()
-    t = load_thresholds(ML_ROOT / "config" / "thresholds.json")
-    rule = EpisodeRule(k=t["episode"]["k"], n=t["episode"]["n"], cooldown_s=t["episode"]["cooldownMin"] * 60)
-    current = float(t["afRule"]["minSqi"])
+    r = mimic_rule()
+    rule = EpisodeRule(k=r["k"], n=r["n"], cooldown_s=r["cooldown_min"] * 60)
+    current = float(r["min_sqi"])
     raw = load(a.windows)
-    p = per_subject(raw[raw.ecg_ok & raw.worn], current, rule)
+    p = per_subject(raw[raw.ecg_ok & raw.worn], r, rule)
     folds = {s: choose(p[p.subject != s]) for s in sorted(p.subject.unique())}
     held = pd.concat([p[(p.subject == s) & (p.floor == f)] for s, f in folds.items()])
     out = {

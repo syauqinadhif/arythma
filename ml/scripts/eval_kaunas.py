@@ -1,4 +1,4 @@
-"""Out-of-sample check of ``ppi_rule_v1`` (ADR-024) on the Kaunas wrist PPG AF dataset → report JSON.
+"""Out-of-sample check of ``ppi_rule_v1`` as fitted on MIMIC (ADR-024) on the Kaunas wrist AF dataset → JSON.
 
 Nothing is fitted here. Window labels come from the Holter's beat-wise AF annotation; ECG requests are
 simulated with the app's 4-of-5 trigger over each patient's worn time.
@@ -15,7 +15,6 @@ import pandas as pd
 
 from arythma_ml.config import ML_ROOT
 from arythma_ml.episode import EpisodeRule, request_times
-from arythma_ml.rules import load_thresholds
 
 WINDOW_S = 30
 AF_MIN_FRAC = 0.9
@@ -32,9 +31,19 @@ def load(path: str) -> pd.DataFrame:
     d["ecg_ok"] = d.af_frac.notna() & (d.ecg_max_rr_s <= MAX_ECG_RR_S)
     d["worn"] = d.ppg_saturated == 0
     d["y"] = np.select([d.af_frac >= AF_MIN_FRAC, d.af_frac <= NON_AF_MAX_FRAC], ["af", "non_af"], "mixed")
-    d["scored"] = d.call.isin(["irregular", "regular"])
-    d["p"] = d.call == "irregular"
     return d
+
+
+def mimic_rule() -> dict:
+    """``ppi_rule_v1`` as fitted on MIMIC (ADR-024), so this check stays fixed when the app's floor changes."""
+    return json.loads((ML_ROOT / "reports" / "ppi_rule_mimic.json").read_text())["rule"]
+
+
+def with_rule(d: pd.DataFrame, rule: dict, min_sqi: float) -> pd.DataFrame:
+    """``AfRule.classify`` behind the motion gate, vectorised: ``scored`` is regular or irregular."""
+    scored = ((d.clean == 1) & (d.ppi_n >= rule["min_beats"]) & (d.ppi_sqi >= min_sqi)
+              & d.ppi_pnn50.notna() & d.ppi_nrmssd.notna())
+    return d.assign(scored=scored, p=scored & (d.ppi_pnn50 > rule["pnn50_gt"]) & (d.ppi_nrmssd > rule["nrmssd_gt"]))
 
 
 def window_summary(d: pd.DataFrame) -> dict:
@@ -102,26 +111,27 @@ def main() -> None:
     ap.add_argument("--windows", default=str(ML_ROOT / "data" / "kaunas_af_wrist" / "windows.csv"))
     ap.add_argument("--out", default=str(ML_ROOT / "reports" / "ppi_rule_kaunas.json"))
     a = ap.parse_args()
-    t = load_thresholds(ML_ROOT / "config" / "thresholds.json")
-    rule = EpisodeRule(k=t["episode"]["k"], n=t["episode"]["n"], cooldown_s=t["episode"]["cooldownMin"] * 60)
+    r = mimic_rule()
+    rule = EpisodeRule(k=r["k"], n=r["n"], cooldown_s=r["cooldown_min"] * 60)
     raw = load(a.windows)
-    d = raw[raw.ecg_ok & raw.worn]
+    base = raw[raw.ecg_ok & raw.worn]
+    d = with_rule(base, r, r["min_sqi"])
     sweep = {}
     for floor in SQI_SWEEP:
-        x = d.assign(scored=d.scored & (d.ppi_sqi >= floor), p=d.p & (d.ppi_sqi >= floor))
+        x = with_rule(base, r, floor)
         e = episode_summary(x, rule)
         sweep[str(floor)] = {"window": window_summary(x)} | {k: v for k, v in e.items() if k != "subjects"}
     out = {
         "dataset": "Kaunas wrist PPG AF (Zenodo 10.5281/zenodo.23921320, CC BY-NC-SA 4.0), "
                    "PPG 100→25 Hz, ACC 50→25 Hz",
-        "method": "ppi_rule_v1 and motion gate from config/thresholds.json, unchanged",
+        "method": "ppi_rule_v1 as fitted on MIMIC (reports/ppi_rule_mimic.json) behind the mag_std gate, unchanged",
         "labels": {"af_min_frac": AF_MIN_FRAC, "non_af_max_frac": NON_AF_MAX_FRAC, "max_ecg_rr_s": MAX_ECG_RR_S},
         "windows_total": int(len(raw)), "windows_with_ecg": int(raw.ecg_ok.sum()),
         "windows_with_ecg_and_worn": int(len(d)), "subjects": int(d.subject.nunique()),
         "window": window_summary(d),
         "ecg_rr_reference": window_summary(d.assign(
-            scored=(d.rr_n >= t["afRule"]["minBeats"]) & (d.y != "mixed"),
-            p=(d.rr_pnn50 > t["afRule"]["thresholds"]["pnn50"]) & (d.rr_nrmssd > t["afRule"]["thresholds"]["nrmssd"]))),
+            scored=(d.rr_n >= r["min_beats"]) & (d.y != "mixed"),
+            p=(d.rr_pnn50 > r["pnn50_gt"]) & (d.rr_nrmssd > r["nrmssd_gt"]))),
         "episode": episode_summary(d, rule),
         "exploratory_sqi_floor_not_adopted": sweep,
     }

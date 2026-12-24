@@ -1,6 +1,6 @@
 {
   "dataset": "Kaunas wrist PPG AF (Zenodo 10.5281/zenodo.23921320, CC BY-NC-SA 4.0), PPG 100\u219225 Hz, ACC 50\u219225 Hz",
-  "method": "ppi_rule_v1 and motion gate from config/thresholds.json, unchanged",
+  "method": "ppi_rule_v1 as fitted on MIMIC (reports/ppi_rule_mimic.json) behind the mag_std gate, unchanged",
   "labels": {
     "af_min_frac": 0.9,
     "non_af_max_frac": 0.1,

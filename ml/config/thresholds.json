@@ -1,5 +1,5 @@
 {
-  "source": "ppi_rule_v1: MIMIC PERform AF (rule) + PPG-DaLiA (gate), see ml/reports/ and ADR-024",
+  "source": "ppi_rule_v1: MIMIC PERform AF (rule) + PPG-DaLiA (gate) + Kaunas wrist AF (SQI, LOSO), see ml/reports/, ADR-024 and ADR-029",
   "created": "2026-12-24",
   "afRule": {
     "thresholds": {
@@ -7,7 +7,7 @@
       "nrmssd": 0.133839975050042
     },
     "minBeats": 15,
-    "minSqi": 0.8728463321001783
+    "minSqi": 0.94
   },
   "motionGate": {
     "thresholds": {
@@ -21,6 +21,7 @@
   },
   "datasets": [
     "MIMIC PERform AF v2.0 (Zenodo 10.5281/zenodo.15906524), PPG decimated 125\u219225 Hz",
-    "PPG-DaLiA (UCI 495), wrist BVP 64\u219225 Hz, ACC 32\u219225 Hz in m/s\u00b2, chest-ECG R-peaks"
+    "PPG-DaLiA (UCI 495), wrist BVP 64\u219225 Hz, ACC 32\u219225 Hz in m/s\u00b2, chest-ECG R-peaks",
+    "Kaunas wrist PPG AF (Zenodo 10.5281/zenodo.23921320, CC BY-NC-SA 4.0)"
   ]
 }
