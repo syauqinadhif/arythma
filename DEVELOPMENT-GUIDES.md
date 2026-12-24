@@ -303,7 +303,7 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 
 **Selesai jika:** semua test lulus; [DEVICE ✓] demo end-to-end: monitoring → (simulasi/rekaman) PPG tidak teratur → notifikasi rekam ECG → hasil ECG tersimpan sebagai episode.
 
-> Catatan demo: untuk menguji tanpa pasien AF, sediakan **mode replay** di build debug: HP memutar ulang sinyal dari dataset (mis. segmen AF DeepBeat/CinC) seolah-olah datang dari jam.
+> Catatan demo: untuk menguji tanpa pasien AF, sediakan **mode replay** di build debug: HP memutar ulang sinyal dari dataset (mis. segmen AF DeepBeat/CinC) seolah-olah datang dari jam. *(Ada sejak 24 Des, ADR-027: `ml/scripts/make_replay.py` + kartu "Replay dataset" di layar Debug HP.)*
 
 ---
 

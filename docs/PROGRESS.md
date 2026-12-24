@@ -419,3 +419,29 @@ Dicek setelah app jam (Watch6, Android 13 / API 33) dan app HP dipasang ulang.
   - notifikasi "irama tidak teratur berulang", karena hanya dipicu episode;
   - latensi batch saat layar mati dan window `flags=3`, karena perlu rekaman panjang dengan app jam baru.
 - **Catatan:** setelah ECG, log jam menulis `ecg: dropped 10 samples, collector too slow`. Hitungan 15.000 sampel tetap lengkap, jadi kemungkinan sampel itu datang setelah tracker berhenti.
+
+## 2026-12-24 — Mode replay dataset (ADR-027)
+
+**Task:** catatan demo Tahap 10 (mode replay), atas permintaan user.
+
+**File:**
+- `ml/scripts/make_replay.py` (baru).
+- `mobile/.../replay/ReplayFile.kt`, `Replayer.kt` (baru).
+- `data/db/Daos.kt` (`setNote` dan query hapus untuk ID `replay-`).
+- `debug/DebugViewModel.kt`, `DebugScreen.kt` (kartu "Replay dataset"), `ui/AppRoot.kt`, `strings.xml`.
+- Tes: `ReplayFileTest`.
+
+**Cara pakai:**
+1. `cd ml && PYTHONPATH=src .venv/bin/python scripts/make_replay.py`. Skrip mencetak perintah `adb` untuk mengirim file ke HP.
+2. Di HP: Pengaturan → Debug → kartu "Replay dataset". Hentikan rekaman di jam dulu.
+   - **Putar `ppg_af.json`:** 20 batch dalam 20 dtk. Setelah 4 window tidak teratur, episode terbuka, jam diminta merekam ECG, dan notifikasi HP muncul.
+   - **Putar `ecg_af.json`:** dilakukan dalam 10 menit setelah permintaan. Model membaca pola AF, episode menjadi `CONFIRMED_AF`, dan notifikasi hasil muncul.
+   - **Putar `ppg_sinus.json`:** pembanding. Hasil yang diharapkan: tidak ada episode.
+3. Setelah selesai: "Hapus data replay".
+
+**Verifikasi:**
+- `./gradlew assembleDebug test spotlessCheck lint` lulus (lint 0 isu), `pytest` lulus.
+- Hasil yang diharapkan dari skrip: `ppg_af` 20/20 window tidak teratur, `ppg_sinus` 0/20. Model TFLite: `ecg_af` A 0,991, `ecg_normal` N 0,869.
+- File sudah dikirim ke HP A23.
+
+**Tertunda [DEVICE]:** jalankan alur di atas di HP dan cek notifikasi, permintaan ECG ke jam, serta status episode.

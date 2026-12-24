@@ -412,3 +412,25 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
   - Sampel HR yang datang setelah window-nya tertutup dibuang dan dihitung di `droppedSamples`. Batch tersebut membawa `FLAG_IBI_GAP`.
 - **Akibat:** saat layar mati, IBI Samsung di batch akan sering kosong. Hal ini tidak memengaruhi penilaian irama, yang memakai PPI dari PPG.
 - **Belum terverifikasi di jam:** kalau PPG/ACC juga di-burst oleh platform, latensi turun hanya sampai periode burst PPG. Dugaan dari celah `flags=3` (ADR-025): sekitar 3,3 menit.
+
+## ADR-027 — Mode replay dataset di HP (2026-12-24)
+
+- **Kebutuhan:** user sehat tidak akan memicu alur AF. Alur AF (episode, permintaan ECG ke jam, notifikasi, hasil ECG AF, riwayat) perlu bisa didemokan dan dicek tanpa pasien. Ini catatan demo Tahap 10.
+- **Keputusan:**
+  - `ml/scripts/make_replay.py` membuat file JSON di `ml/data/replay/` (di-.gitignore, tidak di-commit). File dikirim ke `files/replay/` milik app lewat `adb ... run-as`.
+  - Layar Debug di HP memutar file itu melalui `IncomingHandler`, jalur yang sama dengan data dari jam: decode, simpan, `BatchAnalyzer`, `EpisodeEngine`, notifikasi.
+    - PPG diputar 1 batch 30 dtk per detik, dengan stempel waktu yang berakhir saat tombol ditekan dan ACC pergelangan diam.
+    - ECG dimasukkan sebagai rekaman baru dengan kontak penuh.
+  - Semua ID diawali `replay-`. Tombol "Hapus data replay" menghapus sesi, batch, window, episode, dan ECG replay saja.
+- **Isi file:**
+  - `ppg_af.json`: MIMIC PERform AF `mimic_perform_af_002`, 10 menit.
+  - `ppg_sinus.json`: `mimic_perform_non_af_001`, 10 menit.
+  - `ecg_af.json`: CinC 2017 `A00054`, split test.
+  - `ecg_normal.json`: CinC `A00003`, split test.
+  - PPG diturunkan 125→25 Hz dan dibalik ke polaritas jam.
+- **Bukan bukti akurasi.**
+  - Potongan PPG dipilih sebagai blok 10 menit dengan panggilan "tidak teratur" terbanyak (AF) atau tersedikit (sinus).
+  - MIMIC adalah data yang dipakai untuk menyetel ambang (ADR-024).
+  - ECG AF dipilih sebagai rekaman test pertama yang dibaca model sebagai AF. Rekaman sebelumnya, `A00005`, dibaca "irama lain".
+  - Pemilihan ini tercatat di field `selection` file replay. Akurasi tetap mengacu ke laporan evaluasi dan validasi Tahap 12.
+- **Lisensi:** MIMIC PERform AF ODbL dan CinC 2017 ODC-By (ADR-006). File tidak didistribusikan lewat repo.
