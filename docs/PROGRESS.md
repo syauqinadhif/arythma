@@ -401,3 +401,20 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 - window `flags=3` kini dinilai;
 - notifikasi HP muncul (tombol "Rekam ECG sekarang" memicu permintaan, tapi notifikasi permintaan hanya muncul dari episode; hasil ECG bisa dites dengan merekam ECG manual);
 - layar ECG di jam terbuka sendiri saat layar mati.
+
+## 2026-12-24 — Cek di device: layar ECG terbuka sendiri + notifikasi hasil ECG
+
+Dicek setelah app jam (Watch6, Android 13 / API 33) dan app HP dipasang ulang.
+- **Izin full-screen intent di jam:** `USE_FULL_SCREEN_INTENT granted=true` (otomatis di API 33). Jadi tombol izin tidak tampil.
+- **Alur ECG di jam:**
+  - 09:09:43.098: jam menerima `request_ecg` dari tombol "Rekam ECG sekarang" di HP.
+  - 09:09:43.231: `EcgActivity` dibuka oleh sistem lewat full-screen intent, tanpa diketuk; tampil 398 ms kemudian.
+  - ECG terekam 15.000 sampel dengan 1 restart (jari sempat lepas).
+- **Hasil di HP:**
+  - ECG diterima 09:10:29 dan dibaca model NORMAL (N 0,95) dalam 200 ms.
+  - Notifikasi `ecg-47391df9…` terpasang di channel `arythma_alerts`.
+  - Ketukan notifikasi 09:10:45 membuka `MainActivity` dengan extra route (`BAL_ALLOW_PENDING_INTENT`).
+- **Belum terlihat di device:**
+  - notifikasi "irama tidak teratur berulang", karena hanya dipicu episode;
+  - latensi batch saat layar mati dan window `flags=3`, karena perlu rekaman panjang dengan app jam baru.
+- **Catatan:** setelah ECG, log jam menulis `ecg: dropped 10 samples, collector too slow`. Hitungan 15.000 sampel tetap lengkap, jadi kemungkinan sampel itu datang setelah tracker berhenti.

@@ -317,7 +317,7 @@ Catatan: Galaxy Watch4 (Wear OS) **tidak kompatibel dengan iPhone**. Wajib pakai
 - [x] 11.4 Viewer ECG 30 s (grid kertas ECG, zoom) dengan Vico/Canvas.
 - [ ] 11.5 Laporan PDF (`PdfDocument`): identitas, rentang tanggal, ringkasan episode, strip ECG → share sheet.
 - [x] 11.6 Pengaturan: skema monitoring, parameter k/n & cooldown (mode peneliti), kontak dokter/keluarga, retensi data.
-- [ ] 11.7 Jam: layar status ringkas, tombol "Rekam ECG", getar + layar ECG saat diminta HP; Tile (opsional). *(Sebagian: getar + full-screen intent ke layar ECG, layar ECG boleh tampil di atas kunci dan menyalakan layar, tombol izin full-screen di Android 14+; belum dicek di jam. Tile belum.)*
+- [ ] 11.7 Jam: layar status ringkas, tombol "Rekam ECG", getar + layar ECG saat diminta HP; Tile (opsional). *(Sebagian: getar + full-screen intent ke layar ECG, layar ECG boleh tampil di atas kunci dan menyalakan layar, tombol izin full-screen di Android 14+. Dicek di Watch6 24 Des: layar ECG terbuka 0,13 dtk setelah permintaan HP. Tile belum.)*
 - [x] 11.8 Aksesibilitas dasar (ukuran teks, kontras) — pengguna adalah penyintas stroke.
 
 **Selesai jika:** [DEVICE ✓] skenario demo lengkap berjalan mulus di Watch4 + HP; teks UI sudah ditinjau (tanpa klaim diagnosis).
