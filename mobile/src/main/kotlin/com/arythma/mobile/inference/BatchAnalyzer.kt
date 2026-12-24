@@ -29,12 +29,17 @@ class BatchAnalyzer(private val gate: MotionGate?, private val rule: AfRule?) {
             SignalConfig.ACC_HZ.toDouble()
         )
         val ppg = DoubleArray(batch.ppgGreen.size) { batch.ppgGreen[it].toDouble() }
-        val beats = PpgPeaks.beats(ppg, SignalConfig.PPG_HZ, invert = WATCH_PPG_INVERTED)
-        val rr = Features.rrIrregularity(PpgPeaks.ppiMs(beats)) + ("sqi" to beats.sqi)
-        val clean = gate?.let { batch.flags and SensorBatch.FLAG_ACC_GAP == 0 && it.isClean(motion) }
+        val indexed = batch.flags and SensorBatch.FLAG_GAPS_INDEXED != 0
+        val gaps = if (indexed) batch.ppgGapIndex else IntArray(0)
+        val pulses = PpgPeaks.ppiAndSqi(ppg, SignalConfig.PPG_HZ, WATCH_PPG_INVERTED, gaps)
+        val rr = Features.rrIrregularity(pulses.ppiMs) + ("sqi" to pulses.sqi)
+        val accOk = batch.flags and SensorBatch.FLAG_ACC_GAP == 0 || n >= MIN_COVERAGE * SAMPLES_PER_BATCH
+        val ppgOk = batch.flags and SensorBatch.FLAG_PPG_GAP == 0 ||
+            (indexed && ppg.size >= MIN_COVERAGE * SAMPLES_PER_BATCH)
+        val clean = gate?.let { accOk && it.isClean(motion) }
         val rhythm = when {
             clean != true -> null
-            batch.flags and SensorBatch.FLAG_PPG_GAP != 0 -> RhythmCall.INSUFFICIENT
+            !ppgOk -> RhythmCall.INSUFFICIENT
             else -> rule?.classify(rr)
         }
         return WindowAnalysis(batch.sessionId, batch.startEpochMs, BATCH_MS, motion, rr, clean, rhythm)
@@ -43,6 +48,8 @@ class BatchAnalyzer(private val gate: MotionGate?, private val rule: AfRule?) {
     companion object {
         const val BATCH_MS = 30_000L
         const val METHOD = "ppi_rule_v1"
+        const val MIN_COVERAGE = 0.95
+        private const val SAMPLES_PER_BATCH = BATCH_MS / 1000 * SignalConfig.PPG_HZ
 
         // Watch green PPG is reflected light, which dips at each pulse (ADR-022).
         const val WATCH_PPG_INVERTED = true

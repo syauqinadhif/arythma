@@ -6,6 +6,7 @@ Beat time is the steepest point of the systolic upstroke, which is sharper than 
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -24,6 +25,7 @@ MISSED_BEAT_MIN_INTERVALS = 4
 SQI_PRE_S = 0.25
 SQI_POST_S = 0.45
 SQI_MIN_BEATS = 5
+MIN_SEGMENT_S = 5.0
 
 
 @dataclass(frozen=True)
@@ -120,3 +122,25 @@ def ppi_ms(b: Beats) -> np.ndarray:
 
 def ppi_from_ppg(x: np.ndarray, fs: float, invert: bool = False) -> np.ndarray:
     return ppi_ms(beats(x, fs, invert))
+
+
+def segments(n: int, gaps: Sequence[int], fs: float) -> list[tuple[int, int]]:
+    """``[start, end)`` runs of samples between gap indices, dropping runs shorter than ``MIN_SEGMENT_S``."""
+    cuts = [0, *sorted(g for g in set(gaps) if 0 < g < n), n]
+    return [(a, b) for a, b in zip(cuts, cuts[1:]) if b - a >= MIN_SEGMENT_S * fs]
+
+
+def ppi_and_sqi(x: np.ndarray, fs: float, invert: bool = False, gaps: Sequence[int] = ()) -> tuple[np.ndarray, float]:
+    """PPI pooled over gap-free segments, never across a gap; SQI is the worst segment's."""
+    x = np.asarray(x, dtype=np.float64)
+    ppis, sqis = [], []
+    for a, b in segments(len(x), gaps, fs):
+        p = beats(x[a:b], fs, invert)
+        sqis += [] if math.isnan(p.sqi) else [p.sqi]
+        if len(p.times_s):
+            artifact = p.artifact.copy()
+            # A beat cut by the gap has a truncated upstroke, which skews its time by tens of ms.
+            artifact[0] |= a > 0
+            artifact[-1] |= b < len(x)
+            ppis.append(ppi_ms(Beats(p.times_s, artifact, p.sqi)))
+    return (np.concatenate(ppis) if ppis else np.zeros(0)), (min(sqis) if sqis else math.nan)

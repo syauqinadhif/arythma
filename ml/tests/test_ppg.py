@@ -70,3 +70,27 @@ def test_sqi_drops_when_beat_shape_is_corrupted():
     assert clean > 0.95
     assert noisy < clean - 0.05
     assert np.isnan(ppg.beats(np.zeros(500), FS).sqi)
+
+
+def test_intervals_never_span_a_sample_gap():
+    x = np.delete(synthetic_ppg(_beats(0.8, 31), FS, 31, np.random.default_rng(6)), np.arange(400, 425))
+    spliced = ppg.ppi_from_ppg(x, FS)
+    ppi, sqi = ppg.ppi_and_sqi(x, FS, gaps=[400])
+    assert np.abs(spliced - 800).max() > 100
+    assert np.abs(ppi - 800).max() < 15
+    assert len(ppi) >= len(spliced) - 3
+    assert sqi > 0.9
+
+
+def test_no_gaps_matches_whole_window():
+    x = synthetic_ppg(_beats(0.8), FS, 30, np.random.default_rng(7))
+    b = ppg.beats(x, FS)
+    ppi, sqi = ppg.ppi_and_sqi(x, FS)
+    np.testing.assert_array_equal(ppi, ppg.ppi_ms(b))
+    assert sqi == b.sqi
+
+
+def test_segments_drop_short_runs_and_edge_gaps():
+    assert ppg.segments(725, [0, 400, 725], FS) == [(0, 400), (400, 725)]
+    assert ppg.segments(725, [700], FS) == [(0, 700)]
+    assert ppg.segments(100, [], FS) == []

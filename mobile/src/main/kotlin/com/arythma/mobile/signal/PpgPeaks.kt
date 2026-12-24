@@ -19,6 +19,7 @@ object PpgPeaks {
     const val SQI_PRE_S = 0.25
     const val SQI_POST_S = 0.45
     const val SQI_MIN_BEATS = 5
+    const val MIN_SEGMENT_S = 5.0
 
     class Beats(val timesS: DoubleArray, val artifact: BooleanArray, val sqi: Double = Double.NaN)
 
@@ -109,6 +110,31 @@ object PpgPeaks {
             for (i in d.indices) if (d[i] > limit) ok[i] = false
         }
         return d.filterIndexed { i, _ -> ok[i] }.toDoubleArray()
+    }
+
+    class Intervals(val ppiMs: DoubleArray, val sqi: Double)
+
+    /** `[start, end)` runs between gap indices, dropping runs shorter than [MIN_SEGMENT_S]. */
+    fun segments(n: Int, gaps: IntArray, fs: Int): List<IntRange> {
+        val cuts = listOf(0) + gaps.filter { it in 1 until n }.distinct().sorted() + n
+        return cuts.zipWithNext().filter { (a, b) -> b - a >= MIN_SEGMENT_S * fs }.map { (a, b) -> a until b }
+    }
+
+    /** PPI pooled over gap-free segments, never across a gap; SQI is the worst segment's. */
+    fun ppiAndSqi(x: DoubleArray, fs: Int, invert: Boolean, gaps: IntArray = IntArray(0)): Intervals {
+        val ppis = ArrayList<DoubleArray>()
+        var sqi = Double.NaN
+        for (r in segments(x.size, gaps, fs)) {
+            val p = beats(x.copyOfRange(r.first, r.last + 1), fs, invert)
+            if (!p.sqi.isNaN()) sqi = if (sqi.isNaN()) p.sqi else minOf(sqi, p.sqi)
+            if (p.timesS.isEmpty()) continue
+            val artifact = p.artifact.copyOf()
+            // A beat cut by the gap has a truncated upstroke, which skews its time by tens of ms.
+            if (r.first > 0) artifact[0] = true
+            if (r.last + 1 < x.size) artifact[artifact.size - 1] = true
+            ppis += ppiMs(Beats(p.timesS, artifact, p.sqi))
+        }
+        return Intervals(ppis.fold(DoubleArray(0)) { acc, d -> acc + d }, sqi)
     }
 
     fun ppiFromPpg(x: DoubleArray, fs: Int, invert: Boolean): DoubleArray = ppiMs(beats(x, fs, invert))

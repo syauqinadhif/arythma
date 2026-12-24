@@ -17,7 +17,8 @@ class ProtocolRoundTripTest {
             accZ = IntArray(750) { 4096 - it },
             ibiMs = intArrayOf(812, 790, 1020),
             flags = SensorBatch.FLAG_ACC_GAP or SensorBatch.FLAG_PAUSED_FOR_ECG,
-            ibiStatus = intArrayOf(0, -1, 0)
+            ibiStatus = intArrayOf(0, -1, 0),
+            ppgGapIndex = intArrayOf(400)
         )
 
         val decoded = ProtocolCodec.decode<SensorBatch>(ProtocolCodec.encode(original))
@@ -32,6 +33,7 @@ class ProtocolRoundTripTest {
         assertContentEquals(original.ibiMs, decoded.ibiMs)
         assertEquals(original.flags, decoded.flags)
         assertContentEquals(original.ibiStatus, decoded.ibiStatus)
+        assertContentEquals(original.ppgGapIndex, decoded.ppgGapIndex)
     }
 
     @Test
@@ -43,6 +45,7 @@ class ProtocolRoundTripTest {
         assertEquals(0, decoded.ppgGreen.size)
         assertEquals(0, decoded.ibiMs.size)
         assertEquals(0, decoded.flags)
+        assertEquals(0, decoded.ppgGapIndex.size)
     }
 
     @Test

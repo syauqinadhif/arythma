@@ -93,7 +93,7 @@ class BatchAssembler(
         val acc = buffer.acc.sortedBy { it.timestampMs }
         val hr = buffer.hr.sortedBy { it.timestampMs }
 
-        var flags = 0
+        var flags = SensorBatch.FLAG_GAPS_INDEXED
         val timestamps = mapOf(
             Stream.PPG to ppg.map { it.timestampMs },
             Stream.ACC to acc.map { it.timestampMs },
@@ -128,7 +128,8 @@ class BatchAssembler(
             accZ = IntArray(acc.size) { acc[it].z },
             ibiMs = ibiMs.toIntArray(),
             flags = flags,
-            ibiStatus = ibiStatus.toIntArray()
+            ibiStatus = ibiStatus.toIntArray(),
+            ppgGapIndex = gapIndices(timestamps.getValue(Stream.PPG), Stream.PPG.nominalPeriodMs)
         )
     }
 
@@ -149,6 +150,9 @@ class BatchAssembler(
         const val DEFAULT_MAX_LAG_MS = 12 * 60_000L
 
         const val IBI_STATUS_ERROR = -1
+
+        internal fun gapIndices(timestamps: List<Long>, periodMs: Long): IntArray =
+            (1 until timestamps.size).filter { timestamps[it] - timestamps[it - 1] > 2 * periodMs }.toIntArray()
 
         internal fun hasGap(timestamps: List<Long>, start: Long, end: Long, periodMs: Long): Boolean {
             if (timestamps.isEmpty()) return true

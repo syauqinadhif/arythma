@@ -46,7 +46,8 @@ class BatchAssemblerTest {
             assertEquals(750, b.accX.size)
             assertEquals(30, b.ibiMs.size)
             assertEquals(30, b.ibiStatus.size)
-            assertEquals(0, b.flags)
+            assertEquals(SensorBatch.FLAG_GAPS_INDEXED, b.flags)
+            assertEquals(0, b.ppgGapIndex.size)
             assertEquals("s1", b.sessionId)
         }
         assertEquals(125, flushed.single().ppgGreen.size)
@@ -84,8 +85,9 @@ class BatchAssemblerTest {
 
         val batch = a.addHeartRate(hr(0, 31_000)).single()
 
-        assertEquals(SensorBatch.FLAG_PPG_GAP, batch.flags)
+        assertEquals(SensorBatch.FLAG_PPG_GAP or SensorBatch.FLAG_GAPS_INDEXED, batch.flags)
         assertEquals(725, batch.ppgGreen.size)
+        assertArrayEquals(intArrayOf(250), batch.ppgGapIndex)
     }
 
     @Test
@@ -109,7 +111,7 @@ class BatchAssemblerTest {
 
         assertEquals(1, closed.size)
         val batch = closed.single()
-        assertEquals(SensorBatch.FLAG_IBI_GAP, batch.flags)
+        assertEquals(SensorBatch.FLAG_IBI_GAP or SensorBatch.FLAG_GAPS_INDEXED, batch.flags)
         assertEquals(0, batch.ibiMs.size)
     }
 
@@ -155,6 +157,12 @@ class BatchAssemblerTest {
 
         assertArrayEquals(intArrayOf(800, 810), batch.ibiMs)
         assertArrayEquals(intArrayOf(0, BatchAssembler.IBI_STATUS_ERROR), batch.ibiStatus)
+    }
+
+    @Test
+    fun gapIndicesMarkTheSampleAfterEachInteriorGap() {
+        assertArrayEquals(intArrayOf(2, 3), BatchAssembler.gapIndices(listOf(0L, 40L, 200L, 400L, 440L), 40))
+        assertEquals(0, BatchAssembler.gapIndices(listOf(100L, 140L, 180L), 40).size)
     }
 
     @Test

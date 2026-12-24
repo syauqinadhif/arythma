@@ -166,6 +166,25 @@ def build_ppg() -> dict:
                 "sqi": None if math.isnan(b.sqi) else b.sqi,
             }
         )
+    whole = synthetic_ppg(regular, fs, 31, rng)
+    spliced = np.delete(whole, np.arange(400, 425))
+    gap_cases = []
+    for name, (sig, gaps) in {
+        "one_second_missing": (spliced, [400]),
+        "short_tail_dropped": (spliced, [700]),
+        "gap_at_edges_ignored": (spliced, [0, len(spliced)]),
+    }.items():
+        ppi, sqi = ppg.ppi_and_sqi(sig, fs, False, gaps)
+        gap_cases.append(
+            {
+                "name": name,
+                "args": {"fs": fs, "invert": False, "gaps": gaps},
+                "input": _arr(sig),
+                "segments": [list(s) for s in ppg.segments(len(sig), gaps, fs)],
+                "ppi_ms": _arr(ppi),
+                "sqi": None if math.isnan(sqi) else sqi,
+            }
+        )
     return {
         "version": GOLDEN_VERSION,
         "generator": "ml/scripts/make_golden.py",
@@ -183,6 +202,7 @@ def build_ppg() -> dict:
             "sqi_pre_s": ppg.SQI_PRE_S,
             "sqi_post_s": ppg.SQI_POST_S,
             "sqi_min_beats": ppg.SQI_MIN_BEATS,
+            "min_segment_s": ppg.MIN_SEGMENT_S,
         },
         "filters": {
             "ppg_bandpass_25": {
@@ -192,6 +212,7 @@ def build_ppg() -> dict:
         },
         "tolerance": {"beat_time_abs_s": 1e-6, "ppi_abs_ms": 1e-3, "sqi_abs": 1e-9},
         "cases": cases,
+        "gap_cases": gap_cases,
     }
 
 

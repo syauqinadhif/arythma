@@ -346,3 +346,26 @@ Health Platform di jam `1.1.00.09`, SDK 1.4.1 butuh ≥ `1.6.05.03`. Penyebab: f
 1. **Celah sampel periodik.** Setiap 6–7 batch (sekitar 3,3 menit) ada batch dengan `flags=3` (celah PPG+ACC) yang berisi sekitar 725 dari 750 sampel, jadi kurang lebih 1 dtk hilang. Karena `FLAG_ACC_GAP` membuat window tidak bersih, 14% window terbuang. Usulan: toleransi celah pendek (misalnya ≥ 95% sampel).
 2. **Latensi kirim saat layar mati.** Rata-rata 230 dtk dan maksimal 761 dtk (12,7 menit), karena batch dikirim berkelompok. Akibatnya permintaan ECG bisa terlambat beberapa menit dari kejadian.
 3. HP belum mengirim notifikasi hasil ECG, dan layar ECG di jam belum tentu terbuka otomatis (dicatat saat menyusun alur pakai).
+
+## 2026-12-24 — Backup rekaman tidur + window bercelah pendek tetap dinilai
+
+**Backup:** `~/Arythma-backup/2026-12-24_phone-A23_tidur/` (di luar iCloud, 11/11 checksum OK). Isinya semua data di HP: 5 sesi, 372 batch, 2 ECG.
+- Rekaman tidur lengkap: 327 batch (04:45:50–07:29:20), tanpa seq hilang.
+- Dari 325 window: 254 bersih dan reguler (HR 60–93), 26 ditolak gerak, 45 tidak dinilai karena celah. 0 episode.
+
+**Task:** temuan 1 dari entri Tahap 3 (celah sampel periodik). Lihat ADR-025.
+
+**File:**
+- `shared/.../SensorBatch.kt`: `ppgGapIndex` dan `FLAG_GAPS_INDEXED`.
+- `wear/.../BatchAssembler.kt`: `gapIndices`.
+- `mobile/.../PpgPeaks.kt`: `segments` dan `ppiAndSqi`.
+- `mobile/.../BatchAnalyzer.kt`: `MIN_COVERAGE`.
+- `ml/src/arythma_ml/ppg.py` dan `golden.py`, `ml/golden/ppg.json` (`gap_cases`).
+- Tes: `test_ppg.py`, `PpgGoldenTest`, `BatchAnalyzerTest`, `BatchAssemblerTest`, `ProtocolRoundTripTest`, `RecordingEngineTest`.
+
+**Verifikasi:**
+- `pytest` lulus.
+- Unit test shared, wear, dan mobile lulus.
+- Cek celah buatan pada 243 window tidur nyata (lihat ADR-025).
+
+**Tertunda:** perlu dicek di jam bahwa batch baru membawa `ppgGapIndex` dan window `flags=3` kini dinilai (pasang ulang app jam dan HP).

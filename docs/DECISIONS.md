@@ -387,3 +387,15 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
 - Data Watch6 baru 18 batch dari satu orang dalam irama sinus. Hasilnya 16 reguler dan 2 tidak dinilai, tanpa satu pun yang ditandai. Belum ada data AF dari jam.
 - Ambang **belum pernah** diuji di data penyintas stroke. Validasi Tahap 12 (Watch6 + ECG referensi) yang menentukan sensitivitas dan alarm palsu sebenarnya. Jangan menyetel ulang ambang di subjek uji yang sama.
 - Install lama menyimpan k = 3 di DataStore. Default baru hanya berlaku di install baru, atau setelah diubah di Pengaturan (mode peneliti).
+
+## ADR-025 — Window dengan celah sampel pendek tetap dinilai (2026-12-24)
+
+- **Masalah:** pada rekaman tidur Watch6, sekitar setiap 3,3 menit ada batch yang kehilangan ±1 dtk PPG dan ACC sekaligus (`flags=3`, sekitar 725 dari 750 sampel). Sebelumnya batch seperti itu tidak dinilai, sehingga 14% window terbuang (45 dari 325 window diam pada rekaman 2,7 jam).
+- **Kenapa tidak cukup hanya menyambung sampel:** satu interval yang melintasi celah memendek sampai sekitar 1 dtk. Akibatnya pNN50 naik. Pada 243 window bersih rekaman tidur yang diberi celah buatan 1 dtk, cara ini mengubah 3 keputusan aturan AF.
+- **Keputusan:**
+  - Jam menambahkan field opsional `SensorBatch.ppgGapIndex` (ProtoNumber 11), berisi indeks sampel setelah jeda > 80 ms. Jam juga mengirim `FLAG_GAPS_INDEXED` (bit 4) supaya HP tahu daftar itu bisa dipercaya. Field ini baru dan opsional, jadi protokol tetap `v1`.
+  - HP memotong PPG di titik celah. Denyut dideteksi per segmen (segmen < 5 dtk dibuang), dan denyut yang terpotong celah dianggap artefak. PPI digabung tanpa melintasi celah, dan SQI diambil dari segmen terburuk (`ppg.ppi_and_sqi` / `PpgPeaks.ppiAndSqi`, paritas golden `gap_cases`).
+  - Window dinilai bila sampel ≥ 95% (`BatchAnalyzer.MIN_COVERAGE`). ACC dengan celah juga diterima bila ≥ 95%, karena fitur gerak tidak sensitif terhadap sambungan.
+  - Batch dari app jam versi lama, yang tidak mengirim indeks, tetap tidak dinilai.
+- **Cek pada data nyata:** dengan celah buatan dan pemotongan ini, median perubahan pNN50 0,021 (sebelumnya 0,056 tanpa pemotongan). Hanya 1 dari 243 keputusan yang berubah, yaitu window 06:38 yang memang sudah di batas (pNN50 0,538, ambang 0,550). Satu window tidak cukup untuk memicu episode (perlu 4 dari 5).
+- Ambang ADR-024 tidak berubah.

@@ -110,7 +110,7 @@ class RecordingEngineTest {
         assertTrue(sensors.sessions[0].stopped)
         assertEquals(EngineState.OFF_PERIOD, engine.state.value)
         assertEquals(2, out.size)
-        assertEquals(0, out.sumOf { it.flags })
+        assertEquals(0, out.sumOf { it.flags and SensorBatch.FLAG_GAPS_INDEXED.inv() })
 
         advanceTimeBy(60_000)
         runCurrent()

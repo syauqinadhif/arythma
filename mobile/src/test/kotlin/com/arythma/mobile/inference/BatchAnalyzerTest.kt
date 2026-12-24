@@ -41,7 +41,10 @@ class BatchAnalyzerTest {
         irregular: Boolean,
         flags: Int = 0,
         ibiMs: IntArray = IntArray(0),
-        noise: Double = 0.0
+        noise: Double = 0.0,
+        missing: IntRange = IntRange.EMPTY,
+        gapIndex: IntArray = IntArray(0),
+        accN: Int = 750
     ): SensorBatch {
         val n = 750
         val amplitudeRaw = 3.0 / AccUnits.RAW_TO_MS2
@@ -53,13 +56,15 @@ class BatchAnalyzerTest {
             ppgGreen = watchPpg(beatTimes(irregular)).let { p ->
                 val rng = Random(3)
                 IntArray(n) { p[it] + (noise * rng.nextDouble(-1.0, 1.0)).roundToInt() }
+                    .filterIndexed { i, _ -> i !in missing }.toIntArray()
             },
-            accX = IntArray(n),
-            accY = IntArray(n),
-            accZ = IntArray(n) { gravityRaw + swing[it] },
+            accX = IntArray(accN),
+            accY = IntArray(accN),
+            accZ = IntArray(accN) { gravityRaw + swing[it] },
             ibiMs = ibiMs,
             ibiStatus = IntArray(ibiMs.size),
-            flags = flags
+            flags = flags,
+            ppgGapIndex = gapIndex
         )
     }
 
@@ -106,14 +111,40 @@ class BatchAnalyzerTest {
     }
 
     @Test
-    fun accGapIsNotClean() {
-        val a = BatchAnalyzer(gate, rule).analyze(batch(false, true, flags = SensorBatch.FLAG_ACC_GAP))!!
+    fun accGapIsNotCleanWhenMuchIsMissing() {
+        val a = BatchAnalyzer(gate, rule).analyze(batch(false, true, flags = SensorBatch.FLAG_ACC_GAP, accN = 600))!!
         assertEquals(false, a.clean)
+        val short = BatchAnalyzer(
+            gate,
+            rule
+        ).analyze(batch(false, true, flags = SensorBatch.FLAG_ACC_GAP, accN = 725))!!
+        assertEquals(true, short.clean)
     }
 
     @Test
-    fun ppgGapIsInsufficient() {
+    fun ppgGapFromAnOlderWatchAppIsInsufficient() {
         val a = BatchAnalyzer(gate, rule).analyze(batch(false, true, flags = SensorBatch.FLAG_PPG_GAP))!!
+        assertEquals(RhythmCall.INSUFFICIENT, a.rhythm)
+    }
+
+    @Test
+    fun oneMissingSecondIsScoredWithoutAnIntervalAcrossIt() {
+        val gapFlags = SensorBatch.FLAG_PPG_GAP or SensorBatch.FLAG_ACC_GAP or SensorBatch.FLAG_GAPS_INDEXED
+        val a = BatchAnalyzer(gate, rule).analyze(
+            batch(false, irregular = false, gapFlags, missing = 400 until 425, gapIndex = intArrayOf(400), accN = 725)
+        )!!
+        assertEquals(true, a.clean)
+        assertEquals(RhythmCall.REGULAR, a.rhythm)
+        assertEquals(800.0, a.rr.getValue("mean_rr"), 5.0)
+        assertTrue(a.rr.getValue("rmssd") < 20.0)
+    }
+
+    @Test
+    fun gapsCoveringOverFivePercentAreInsufficient() {
+        val gapFlags = SensorBatch.FLAG_PPG_GAP or SensorBatch.FLAG_GAPS_INDEXED
+        val a = BatchAnalyzer(gate, rule).analyze(
+            batch(false, irregular = false, gapFlags, missing = 400 until 450, gapIndex = intArrayOf(400))
+        )!!
         assertEquals(RhythmCall.INSUFFICIENT, a.rhythm)
     }
 

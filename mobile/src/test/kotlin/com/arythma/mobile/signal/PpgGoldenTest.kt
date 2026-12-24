@@ -47,6 +47,7 @@ class PpgGoldenTest {
         assertEquals(num("sqi_pre_s"), PpgPeaks.SQI_PRE_S, 0.0)
         assertEquals(num("sqi_post_s"), PpgPeaks.SQI_POST_S, 0.0)
         assertEquals(p.getValue("sqi_min_beats").jsonPrimitive.int, PpgPeaks.SQI_MIN_BEATS)
+        assertEquals(num("min_segment_s"), PpgPeaks.MIN_SEGMENT_S, 0.0)
         val range = p.doubles("ppi_range_ms")
         assertEquals(range[0], PpgPeaks.PPI_MIN_MS, 0.0)
         assertEquals(range[1], PpgPeaks.PPI_MAX_MS, 0.0)
@@ -86,6 +87,33 @@ class PpgGoldenTest {
             } else {
                 assertTrue("$name sqi ${b.sqi} vs $expSqi", abs(expSqi - b.sqi) <= qTol)
             }
+        }
+    }
+
+    @Test
+    fun gapCasesMatch() {
+        val tol = golden.getValue("tolerance").jsonObject
+        val dTol = tol.getValue("ppi_abs_ms").jsonPrimitive.double
+        val qTol = tol.getValue("sqi_abs").jsonPrimitive.double
+        val cases = golden.getValue("gap_cases").jsonArray.map { it.jsonObject }
+        assertTrue(cases.isNotEmpty())
+        for (case in cases) {
+            val name = case.getValue("name").jsonPrimitive.content
+            val args = case.getValue("args").jsonObject
+            val fs = args.getValue("fs").jsonPrimitive.int
+            val invert = args.getValue("invert").jsonPrimitive.boolean
+            val gaps = args.getValue("gaps").jsonArray.map { it.jsonPrimitive.int }.toIntArray()
+            val x = case.doubles("input")
+            val expSeg = case.getValue("segments").jsonArray.map { s ->
+                s.jsonArray.let { it[0].jsonPrimitive.int until it[1].jsonPrimitive.int }
+            }
+            assertEquals(name, expSeg, PpgPeaks.segments(x.size, gaps, fs))
+            val got = PpgPeaks.ppiAndSqi(x, fs, invert, gaps)
+            val expPpi = case.doubles("ppi_ms")
+            assertEquals(name, expPpi.size, got.ppiMs.size)
+            expPpi.forEachIndexed { i, d -> assertTrue("$name ppi[$i]", abs(d - got.ppiMs[i]) <= dTol) }
+            val expSqi = case.getValue("sqi").jsonPrimitive.doubleOrNull
+            if (expSqi == null) assertTrue(name, got.sqi.isNaN()) else assertEquals(name, expSqi, got.sqi, qTol)
         }
     }
 }
