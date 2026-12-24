@@ -8,6 +8,9 @@ import com.arythma.mobile.data.RecordingRepository
 import com.arythma.mobile.data.db.EcgSummary
 import com.arythma.mobile.data.db.SessionSummary
 import com.arythma.mobile.export.SessionExporter
+import com.arythma.mobile.replay.ReplayEntry
+import com.arythma.mobile.replay.ReplayProgress
+import com.arythma.mobile.replay.Replayer
 import com.arythma.mobile.transport.CommandResult
 import com.arythma.mobile.transport.ReceivedStatus
 import com.arythma.mobile.transport.WatchCommander
@@ -36,11 +39,14 @@ data class DebugUiState(
     val busy: Boolean = false
 )
 
+data class ReplayUiState(val entries: List<ReplayEntry> = emptyList(), val progress: ReplayProgress? = null)
+
 @HiltViewModel
 class DebugViewModel @Inject constructor(
     private val repository: RecordingRepository,
     private val commander: WatchCommander,
     private val exporter: SessionExporter,
+    private val replayer: Replayer,
     statusRepository: WatchStatusRepository
 ) : ViewModel() {
     private val message = MutableStateFlow<Int?>(null)
@@ -56,6 +62,28 @@ class DebugViewModel @Inject constructor(
         busy
     ) { status, sessions, ecgs, msg, isBusy -> DebugUiState(status, sessions, ecgs, msg, isBusy) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DebugUiState())
+
+    private val replayEntries = MutableStateFlow<List<ReplayEntry>>(emptyList())
+
+    val replay: StateFlow<ReplayUiState> = combine(replayEntries, replayer.progress, ::ReplayUiState)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReplayUiState())
+
+    init {
+        refreshReplay()
+    }
+
+    fun refreshReplay() {
+        viewModelScope.launch { replayEntries.value = replayer.entries() }
+    }
+
+    fun playReplay(name: String) {
+        replayEntries.value.firstOrNull { it.name == name }?.let(replayer::play)
+    }
+
+    fun clearReplay() = work {
+        replayer.clear()
+        message.value = R.string.replay_cleared
+    }
 
     fun startContinuous() = command { commander.start(MonitoringScheme.CONTINUOUS) }
 

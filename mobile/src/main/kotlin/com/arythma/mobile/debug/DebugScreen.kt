@@ -40,7 +40,11 @@ fun DebugScreen(
     onRequestEcg: () -> Unit,
     onExport: (String) -> Unit,
     onResearchChange: (String, Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    replay: ReplayUiState = ReplayUiState(),
+    onPlayReplay: (String) -> Unit = {},
+    onRefreshReplay: () -> Unit = {},
+    onClearReplay: () -> Unit = {}
 ) {
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
@@ -55,6 +59,7 @@ fun DebugScreen(
             Controls(state.busy, onStartContinuous, onStartInterval, onStop, onRequestEcg)
         }
         state.message?.let { item { Text(stringResource(it), color = MaterialTheme.colorScheme.primary) } }
+        item { ReplayCard(replay, state.busy, onPlayReplay, onRefreshReplay, onClearReplay) }
         item { Text(stringResource(R.string.sessions_title), style = MaterialTheme.typography.titleMedium) }
         if (state.sessions.isEmpty()) item { Text(stringResource(R.string.empty)) }
         items(state.sessions, key = { it.id }) { session ->
@@ -63,6 +68,47 @@ fun DebugScreen(
         item { Text(stringResource(R.string.ecg_title), style = MaterialTheme.typography.titleMedium) }
         if (state.ecgs.isEmpty()) item { Text(stringResource(R.string.empty)) }
         items(state.ecgs, key = { it.id }) { EcgRow(it) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ReplayCard(
+    replay: ReplayUiState,
+    busy: Boolean,
+    onPlay: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onClear: () -> Unit
+) {
+    val running = replay.progress?.let { it.done < it.total && !it.failed } == true
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.replay_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.replay_note), style = MaterialTheme.typography.bodySmall)
+            if (replay.entries.isEmpty()) Text(stringResource(R.string.replay_empty))
+            replay.entries.forEach { entry ->
+                Button(onClick = { onPlay(entry.name) }, enabled = !running && !busy) {
+                    Text(stringResource(R.string.replay_play, entry.name))
+                }
+                Text(entry.file.source, style = MaterialTheme.typography.bodySmall)
+            }
+            replay.progress?.let { p ->
+                val text = if (p.failed) {
+                    stringResource(R.string.replay_failed, p.name)
+                } else {
+                    stringResource(R.string.replay_progress, p.name, p.done, p.total)
+                }
+                Text(text, color = if (p.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onRefresh, enabled = !running) {
+                    Text(stringResource(R.string.replay_refresh))
+                }
+                OutlinedButton(onClick = onClear, enabled = !running && !busy) {
+                    Text(stringResource(R.string.replay_clear))
+                }
+            }
+        }
     }
 }
 

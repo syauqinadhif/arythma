@@ -163,4 +163,13 @@
     <string name="alert_result_normal_body">Ini hasil model skrining, bukan diagnosis. Ketuk untuk melihat rekamannya.</string>
     <string name="alert_result_doctor_body">Ini hasil model skrining, bukan diagnosis. Tunjukkan rekaman ini ke dokter Anda.</string>
     <string name="alert_result_noisy_body">Rekam ulang di jam dengan lengan diam dan ujung jari menempel tetap di tombol atas.</string>
+    <string name="replay_title">Replay dataset (cek alur app)</string>
+    <string name="replay_note">Memutar rekaman dataset publik lewat jalur yang sama dengan data dari jam, 1 batch 30 detik per detik. Hanya untuk demo dan cek alur app, bukan untuk menilai akurasi. Hentikan rekaman di jam dulu supaya urutan waktunya tidak tercampur.</string>
+    <string name="replay_empty">Belum ada file replay. Buat dengan ml/scripts/make_replay.py lalu kirim ke HP lewat adb.</string>
+    <string name="replay_play">Putar %1$s</string>
+    <string name="replay_progress">%1$s: %2$d/%3$d</string>
+    <string name="replay_failed">Replay %1$s gagal, lihat log.</string>
+    <string name="replay_refresh">Muat ulang daftar</string>
+    <string name="replay_clear">Hapus data replay</string>
+    <string name="replay_cleared">Data replay dihapus.</string>
 </resources>

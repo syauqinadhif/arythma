@@ -217,6 +217,7 @@ private fun MainNav(nav: NavHostController) {
 private fun DebugRoute() {
     val vm: DebugViewModel = hiltViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
+    val replay by vm.replay.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LaunchedEffect(vm) { vm.shareRequests.collect { shareExport(context, it) } }
     DebugScreen(
@@ -226,7 +227,11 @@ private fun DebugRoute() {
         onStop = vm::stop,
         onRequestEcg = vm::requestEcg,
         onExport = vm::export,
-        onResearchChange = vm::setResearch
+        onResearchChange = vm::setResearch,
+        replay = replay,
+        onPlayReplay = vm::playReplay,
+        onRefreshReplay = vm::refreshReplay,
+        onClearReplay = vm::clearReplay
     )
 }
 

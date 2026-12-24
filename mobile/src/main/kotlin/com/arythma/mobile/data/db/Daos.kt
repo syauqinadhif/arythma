@@ -38,6 +38,12 @@ interface SessionDao {
     @Query("UPDATE session SET research = :research WHERE id = :id")
     suspend fun setResearch(id: String, research: Boolean)
 
+    @Query("UPDATE session SET note = :note WHERE id = :id")
+    suspend fun setNote(id: String, note: String)
+
+    @Query("DELETE FROM session WHERE id LIKE :pattern")
+    suspend fun deleteMatching(pattern: String): Int
+
     @Query("SELECT * FROM session WHERE id = :id")
     suspend fun get(id: String): SessionEntity?
 
@@ -62,6 +68,9 @@ interface SensorBatchDao {
 
     @Query("SELECT MAX(seq) FROM sensor_batch WHERE sessionId = :sessionId")
     suspend fun maxSeq(sessionId: String): Long?
+
+    @Query("DELETE FROM sensor_batch WHERE sessionId LIKE :pattern")
+    suspend fun deleteForSessions(pattern: String): Int
 
     @Query("SELECT seq FROM sensor_batch WHERE sessionId = :sessionId ORDER BY seq")
     suspend fun seqs(sessionId: String): List<Long>
@@ -94,6 +103,9 @@ interface EcgRecordingDao {
     @Query("SELECT * FROM ecg_recording WHERE id = :id")
     suspend fun get(id: String): EcgRecordingEntity?
 
+    @Query("DELETE FROM ecg_recording WHERE id LIKE :pattern")
+    suspend fun deleteMatching(pattern: String): Int
+
     @Query(
         """
         SELECT * FROM ecg_recording
@@ -122,6 +134,9 @@ interface EpisodeDao {
     @Query("SELECT MAX(id) FROM episode")
     suspend fun maxId(): Long?
 
+    @Query("DELETE FROM episode WHERE sessionId LIKE :pattern OR ecgRecordingId LIKE :pattern")
+    suspend fun deleteReplay(pattern: String): Int
+
     @Query("SELECT * FROM episode ORDER BY startEpochMs DESC")
     fun observeAll(): Flow<List<EpisodeEntity>>
 
@@ -142,6 +157,9 @@ interface WindowResultDao {
 
     @Query("SELECT * FROM window_result WHERE sessionId = :sessionId ORDER BY startEpochMs")
     suspend fun forSession(sessionId: String): List<WindowResultEntity>
+
+    @Query("DELETE FROM window_result WHERE sessionId LIKE :pattern")
+    suspend fun deleteForSessions(pattern: String): Int
 
     @Query(
         """
