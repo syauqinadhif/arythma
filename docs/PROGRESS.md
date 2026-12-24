@@ -414,6 +414,7 @@ Dicek setelah app jam (Watch6, Android 13 / API 33) dan app HP dipasang ulang.
   - ECG diterima 09:10:29 dan dibaca model NORMAL (N 0,95) dalam 200 ms.
   - Notifikasi `ecg-47391df9…` terpasang di channel `arythma_alerts`.
   - Ketukan notifikasi 09:10:45 membuka `MainActivity` dengan extra route (`BAL_ALLOW_PENDING_INTENT`).
+  - User mengonfirmasi bahwa ketukan langsung membuka grafik ECG rekaman itu.
 - **Belum terlihat di device:**
   - notifikasi "irama tidak teratur berulang", karena hanya dipicu episode;
   - latensi batch saat layar mati dan window `flags=3`, karena perlu rekaman panjang dengan app jam baru.
