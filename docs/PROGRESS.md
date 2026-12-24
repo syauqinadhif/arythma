@@ -445,3 +445,23 @@ Dicek setelah app jam (Watch6, Android 13 / API 33) dan app HP dipasang ulang.
 - File sudah dikirim ke HP A23.
 
 **Tertunda [DEVICE]:** jalankan alur di atas di HP dan cek notifikasi, permintaan ECG ke jam, serta status episode.
+
+## 2026-12-24 — Replay dicoba di device; perbaikan getar dan logika ECG kejadian
+
+**Hasil replay (HP A23 + Watch6):**
+- `ppg_af.json` 09:35:15: 20/20 window IRREGULAR. Kejadian 1 terbuka, dan permintaan ECG terkirim 4 dtk kemudian.
+- Di jam, `EcgActivity` terbuka otomatis 0,08 dtk setelah perintah diterima, tetapi tanpa getar (lihat ADR-028).
+- ECG asli user dibaca NOISY 0,98. Amplitudo setelah filter sekitar 12, padahal rekaman bagus pagi tadi sekitar 0,8, jadi memang berderau.
+- `ecg_af.json` dibaca AF 0,99. Namun kejadian sudah ditutup INCONCLUSIVE oleh ECG berderau sebelumnya.
+
+**Perbaikan (ADR-028):**
+- `EpisodeEngine`: batas tunggu dihitung dari waktu kirim, dan ECG NOISY tidak menutup kejadian. `AnalysisPipeline` mengirim jam HP.
+- `WatchNotifications`: jam bergetar sendiri saat menerima permintaan ECG. Ditambah izin `VIBRATE`.
+- Tes: `EpisodeEngineTest` (4 tes baru, tes NOISY diubah).
+
+**Verifikasi:** `./gradlew assembleDebug test spotlessCheck lint` lulus (lint 0 isu). App jam dan HP sudah dipasang ulang.
+
+**Tertunda [DEVICE]:** ulangi replay `ppg_af.json` (hapus data replay dulu) dan cek:
+- jam bergetar;
+- ECG berderau tidak menutup kejadian;
+- `ecg_af.json` membuat kejadian berstatus CONFIRMED_AF.

@@ -434,3 +434,14 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
   - ECG AF dipilih sebagai rekaman test pertama yang dibaca model sebagai AF. Rekaman sebelumnya, `A00005`, dibaca "irama lain".
   - Pemilihan ini tercatat di field `selection` file replay. Akurasi tetap mengacu ke laporan evaluasi dan validasi Tahap 12.
 - **Lisensi:** MIMIC PERform AF ODbL dan CinC 2017 ODC-By (ADR-006). File tidak didistribusikan lewat repo.
+
+## ADR-028 — Batas tunggu ECG dari waktu kirim; ECG berderau tidak menutup kejadian (2026-12-24)
+
+- **Temuan dari replay di device (24 Des):**
+  - Permintaan ECG terkirim 09:35:19, tetapi batas tunggu 10 menit dihitung dari stempel waktu window. Window replay berstempel 10 menit ke belakang, jadi batasnya hampir habis saat permintaan dikirim. Hal yang sama bisa terjadi pada data jam asli yang tertunda sampai 12 menit (ADR-026).
+  - ECG pertama user dibaca NOISY (0,98) dan langsung menutup kejadian sebagai INCONCLUSIVE. ECG berikutnya (replay AF, 0,99) tidak lagi tercatat.
+- **Keputusan (`EpisodeEngine`):**
+  - `onWindow(window, nowEpochMs)`: waktu kirim permintaan (`requestedAtEpochMs`) = jam HP saat window diproses. Batas tunggu dan syarat "ECG direkam setelah permintaan" memakai waktu ini. Cooldown tetap memakai waktu window.
+  - ECG NOISY dilampirkan ke kejadian, tetapi kejadian tetap SUSPECTED, sehingga user bisa merekam ulang dalam batas tunggu. Kalau sampai batas tidak ada ECG yang terbaca, kejadian menjadi INCONCLUSIVE dengan ECG berderau terlampir.
+  - ECG yang datang setelah batas tunggu tidak lagi menetapkan status. Kejadian dicatat INCONCLUSIVE.
+- **Getar di jam:** UI Samsung hanya menggetarkan notifikasi saat kartunya ditampilkan, sedangkan full-screen intent melewati kartu itu. Di riwayat vibrator jam tidak ada getaran pukul 09:35. Karena itu jam sekarang bergetar sendiri (3 × 500 ms, usage ALARM, izin `VIBRATE`) setiap menerima `request_ecg`. Usage ALARM dipilih supaya getar tetap terasa dalam mode senyap.
