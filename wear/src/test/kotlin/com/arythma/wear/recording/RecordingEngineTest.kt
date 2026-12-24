@@ -55,9 +55,12 @@ class RecordingEngineTest {
     }
 
     private fun FakeSession.push(fromMs: Long, toMs: Long, origin: Long) {
-        ppgCh.trySend((fromMs until toMs step 40).map { PpgSample(origin + it, 1, 0) })
-        accCh.trySend((fromMs until toMs step 40).map { AccSample(origin + it, 1, 2, 3) })
-        hrCh.trySend((fromMs until toMs step 1_000).map { HeartRateSample(origin + it, 70, 1, listOf(850), listOf(0)) })
+        for (t in fromMs until toMs step 1_000) {
+            val e = minOf(t + 1_000, toMs)
+            ppgCh.trySend((t until e step 40).map { PpgSample(origin + it, 1, 0) })
+            accCh.trySend((t until e step 40).map { AccSample(origin + it, 1, 2, 3) })
+            hrCh.trySend((t until e step 1_000).map { HeartRateSample(origin + it, 70, 1, listOf(850), listOf(0)) })
+        }
     }
 
     private fun TestScope.engine(schedule: MonitoringSchedule, sensors: FakeSensors, sink: MutableList<SensorBatch>) =
@@ -110,7 +113,7 @@ class RecordingEngineTest {
         assertTrue(sensors.sessions[0].stopped)
         assertEquals(EngineState.OFF_PERIOD, engine.state.value)
         assertEquals(2, out.size)
-        assertEquals(0, out.sumOf { it.flags and SensorBatch.FLAG_GAPS_INDEXED.inv() })
+        assertEquals(0, out.sumOf { it.flags and (SensorBatch.FLAG_PPG_GAP or SensorBatch.FLAG_ACC_GAP) })
 
         advanceTimeBy(60_000)
         runCurrent()

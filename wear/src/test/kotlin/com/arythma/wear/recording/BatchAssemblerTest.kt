@@ -26,8 +26,11 @@ class BatchAssemblerTest {
     private fun assembler(vararg streams: Stream = Stream.entries.toTypedArray()) =
         BatchAssembler(sessionId = "s1", originMs = origin, expectedStreams = streams.toSet())
 
-    private fun BatchAssembler.feed(fromMs: Long, toMs: Long): List<SensorBatch> =
-        addPpg(ppg(fromMs, toMs)) + addAcc(acc(fromMs, toMs)) + addHeartRate(hr(fromMs, toMs))
+    private fun BatchAssembler.feed(fromMs: Long, toMs: Long): List<SensorBatch> = (fromMs until toMs step 1_000)
+        .flatMap { t ->
+            val e = minOf(t + 1_000, toMs)
+            addPpg(ppg(t, e)) + addAcc(acc(t, e)) + addHeartRate(hr(t, e))
+        }
 
     @Test
     fun steadyStreamsProduceFullWindowsAndAPartialOnFlush() {
@@ -100,6 +103,21 @@ class BatchAssemblerTest {
         assertTrue(beforePpg.isEmpty())
         assertEquals(2, afterPpg.size)
         assertTrue(afterPpg.all { it.ppgGreen.size == 750 })
+    }
+
+    @Test
+    fun lateHeartRateDoesNotHoldWindowsBack() {
+        val a = assembler()
+
+        val closed = (0L until 66_000L step 1_000).flatMap { t ->
+            a.addPpg(ppg(t, t + 1_000)) + a.addAcc(acc(t, t + 1_000))
+        }
+        val late = a.addHeartRate(hr(0, 60_000))
+
+        assertEquals(2, closed.size)
+        assertTrue(closed.all { it.ppgGreen.size == 750 && it.flags and SensorBatch.FLAG_IBI_GAP != 0 })
+        assertTrue(late.isEmpty())
+        assertEquals(60L, a.droppedSamples)
     }
 
     @Test

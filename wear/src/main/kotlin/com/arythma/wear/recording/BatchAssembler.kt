@@ -21,6 +21,7 @@ class BatchAssembler(
     private val originMs: Long,
     private val windowMs: Long = DEFAULT_WINDOW_MS,
     private val maxLagMs: Long = DEFAULT_MAX_LAG_MS,
+    private val hrWaitMs: Long = DEFAULT_HR_WAIT_MS,
     private val expectedStreams: Set<Stream> = Stream.entries.toSet()
 ) {
     private val pending = TreeMap<Long, WindowBuffer>()
@@ -77,9 +78,11 @@ class BatchAssembler(
         while (pending.isNotEmpty()) {
             val index = pending.firstKey()
             val end = windowEnd(index)
-            val watermark = expectedStreams.minOf { latest[it] ?: Long.MIN_VALUE }
             val newest = latest.values.max()
-            if (watermark < end && newest - end < maxLagMs) break
+            val ready = expectedStreams.all { s ->
+                (latest[s] ?: Long.MIN_VALUE) >= end || newest - end >= if (s == Stream.HR) hrWaitMs else maxLagMs
+            }
+            if (!ready) break
             out += emit(index, end)
         }
         return out
@@ -148,6 +151,9 @@ class BatchAssembler(
 
         // Screen-off delivery is batched by the platform (HR: "600 samples every 10 minutes").
         const val DEFAULT_MAX_LAG_MS = 12 * 60_000L
+
+        // Screen-off HR arrives in ~10 min bursts and its IBI is unused (ADR-021), so it must not hold windows back.
+        const val DEFAULT_HR_WAIT_MS = 5_000L
 
         const val IBI_STATUS_ERROR = -1
 

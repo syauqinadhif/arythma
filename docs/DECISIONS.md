@@ -399,3 +399,16 @@ Sumber data: 10 menit mode debug, jam dipakai user dalam keadaan duduk, sebanyak
   - Batch dari app jam versi lama, yang tidak mengirim indeks, tetap tidak dinilai.
 - **Cek pada data nyata:** dengan celah buatan dan pemotongan ini, median perubahan pNN50 0,021 (sebelumnya 0,056 tanpa pemotongan). Hanya 1 dari 243 keputusan yang berubah, yaitu window 06:38 yang memang sudah di batas (pNN50 0,538, ambang 0,550). Satu window tidak cukup untuk memicu episode (perlu 4 dari 5).
 - Ambang ADR-024 tidak berubah.
+
+## ADR-026 — Penyusun batch di jam tidak menunggu HR (2026-12-24)
+
+- **Masalah:** pada rekaman tidur, batch tiba di HP berkelompok. Latensi rata-rata 230 dtk dan maksimal 731 dtk.
+  - Kelompok besar (misalnya seq 28–48) dirilis bersamaan.
+  - Dua batch keluar setelah ±725 dtk, persis batas paksa `DEFAULT_MAX_LAG_MS` (12 menit).
+  - Log jam menunjukkan batch terkirim ±1 dtk setelah dibuat. Jadi penundaannya terjadi di `BatchAssembler`, bukan di Bluetooth.
+- **Penyebab:** window baru ditutup bila **semua** stream sudah melewati akhir window. Saat layar mati, HR dikirim platform dalam burst sekitar 10 menit (komentar di kode, sesuai spesifikasi SDK), padahal IBI Samsung tidak dipakai untuk analisis (ADR-021).
+- **Keputusan:**
+  - HR hanya ditunggu 5 dtk waktu-data (`DEFAULT_HR_WAIT_MS`). PPG dan ACC tetap ditunggu sampai batas 12 menit.
+  - Sampel HR yang datang setelah window-nya tertutup dibuang dan dihitung di `droppedSamples`. Batch tersebut membawa `FLAG_IBI_GAP`.
+- **Akibat:** saat layar mati, IBI Samsung di batch akan sering kosong. Hal ini tidak memengaruhi penilaian irama, yang memakai PPI dari PPG.
+- **Belum terverifikasi di jam:** kalau PPG/ACC juga di-burst oleh platform, latensi turun hanya sampai periode burst PPG. Dugaan dari celah `flags=3` (ADR-025): sekitar 3,3 menit.
