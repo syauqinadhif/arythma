@@ -59,8 +59,7 @@ class EpisodeEngineTest {
         for ((cls, status) in listOf(
             EcgClass.AF to EpisodeStatus.CONFIRMED_AF,
             EcgClass.NORMAL to EpisodeStatus.NOT_AF,
-            EcgClass.OTHER to EpisodeStatus.NOT_AF,
-            EcgClass.NOISY to EpisodeStatus.INCONCLUSIVE
+            EcgClass.OTHER to EpisodeStatus.NOT_AF
         )) {
             val engine = EpisodeEngine()
             engine.feed(0, "AAA")
@@ -69,6 +68,51 @@ class EpisodeEngineTest {
             assertEquals("e1", settled.episode.ecgRecordingId)
             assertNull(engine.pending)
         }
+    }
+
+    @Test
+    fun noisyEcgKeepsTheEpisodeOpenForARetry() {
+        val engine = EpisodeEngine()
+        engine.feed(0, "AAA")
+        val noisy = engine.onEcg("e1", 2 * minute, EcgClass.NOISY, 0.98f).single() as EpisodeAction.Updated
+        assertEquals(EpisodeStatus.SUSPECTED, noisy.episode.status)
+        assertEquals("e1", noisy.episode.ecgRecordingId)
+        val retry = engine.onEcg("e2", 4 * minute, EcgClass.AF, 0.99f).single() as EpisodeAction.Updated
+        assertEquals(EpisodeStatus.CONFIRMED_AF, retry.episode.status)
+        assertEquals("e2", retry.episode.ecgRecordingId)
+        assertNull(engine.pending)
+    }
+
+    @Test
+    fun noisyOnlyTimesOutAsInconclusiveWithItsEcg() {
+        val engine = EpisodeEngine()
+        engine.feed(0, "AAA")
+        engine.onEcg("e1", 2 * minute, EcgClass.NOISY, 0.98f)
+        val update = engine.onTick(11 * minute).single() as EpisodeAction.Updated
+        assertEquals(EpisodeStatus.INCONCLUSIVE, update.episode.status)
+        assertEquals("e1", update.episode.ecgRecordingId)
+    }
+
+    @Test
+    fun ecgWaitRunsFromWhenTheRequestWasSentNotFromWindowTime() {
+        val engine = EpisodeEngine()
+        val sentAt = 20 * minute
+        val windows = (0 until 3).flatMap { i ->
+            engine.onWindow(WindowObservation(i * windowMs, clean = true, afPositive = true), nowEpochMs = sentAt)
+        }
+        assertEquals(1, windows.requests().size)
+        assertTrue(engine.onEcg("before", sentAt - minute, EcgClass.AF, 1f).isEmpty())
+        val settled = engine.onEcg("e1", sentAt + 5 * minute, EcgClass.AF, 1f).single() as EpisodeAction.Updated
+        assertEquals(EpisodeStatus.CONFIRMED_AF, settled.episode.status)
+    }
+
+    @Test
+    fun ecgAfterTheWaitSettlesAsInconclusive() {
+        val engine = EpisodeEngine()
+        engine.feed(0, "AAA")
+        val late = engine.onEcg("late", 11 * minute, EcgClass.AF, 1f).single() as EpisodeAction.Updated
+        assertEquals(EpisodeStatus.INCONCLUSIVE, late.episode.status)
+        assertNull(late.episode.ecgRecordingId)
     }
 
     @Test

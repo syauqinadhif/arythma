@@ -44,7 +44,7 @@ class AnalysisPipeline @Inject constructor(
         val rhythm = analysis.rhythm ?: return@withLock
         if (rhythm == RhythmCall.INSUFFICIENT) return@withLock
         val window = WindowObservation(analysis.startEpochMs, clean = true, afPositive = rhythm == RhythmCall.IRREGULAR)
-        apply(engine().onWindow(window), analysis.sessionId)
+        apply(engine().onWindow(window, System.currentTimeMillis()), analysis.sessionId)
     }
 
     override suspend fun onEcgStored(recording: EcgRecording) = mutex.withLock {

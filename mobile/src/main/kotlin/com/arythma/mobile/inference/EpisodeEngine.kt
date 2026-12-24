@@ -47,13 +47,15 @@ sealed interface EpisodeAction {
 class EpisodeEngine(private val config: EpisodeConfig = EpisodeConfig(), private var nextId: Long = 1) {
     private val recent = ArrayDeque<WindowObservation>()
     private var lastRequestEpochMs: Long? = null
+    private var requestedAtEpochMs: Long? = null
 
     var pending: EpisodeState? = null
         private set
 
-    fun onWindow(window: WindowObservation): List<EpisodeAction> {
+    /** [nowEpochMs] is when the window reached the phone; the ECG wait runs from there, not from window time. */
+    fun onWindow(window: WindowObservation, nowEpochMs: Long = window.startEpochMs): List<EpisodeAction> {
         val actions = ArrayList<EpisodeAction>()
-        actions += expire(window.startEpochMs)
+        actions += expire(nowEpochMs)
         if (!window.clean) return actions
         recent.addLast(window)
         while (recent.size > config.n) recent.removeFirst()
@@ -83,42 +85,39 @@ class EpisodeEngine(private val config: EpisodeConfig = EpisodeConfig(), private
         )
         pending = episode
         lastRequestEpochMs = window.startEpochMs
+        requestedAtEpochMs = nowEpochMs
         recent.clear()
         actions += EpisodeAction.Opened(episode)
         actions += EpisodeAction.RequestEcg(episode.id)
         return actions
     }
 
-    /** ECG recorded after the request; recordings with too much lead-off should arrive as [EcgClass.NOISY]. */
+    /** ECG recorded after the request; a NOISY one is attached but leaves the episode open for a retry. */
     fun onEcg(
         recordingId: String,
         recordedAtEpochMs: Long,
         ecgClass: EcgClass,
         probability: Float
     ): List<EpisodeAction> {
+        expire(recordedAtEpochMs).let { if (it.isNotEmpty()) return it }
         val open = pending ?: return emptyList()
-        if (recordedAtEpochMs < (lastRequestEpochMs ?: Long.MIN_VALUE)) return emptyList()
-        val status = when (ecgClass) {
-            EcgClass.AF -> EpisodeStatus.CONFIRMED_AF
-            EcgClass.NORMAL, EcgClass.OTHER -> EpisodeStatus.NOT_AF
-            EcgClass.NOISY -> EpisodeStatus.INCONCLUSIVE
+        if (recordedAtEpochMs < (requestedAtEpochMs ?: Long.MIN_VALUE)) return emptyList()
+        val withEcg = open.copy(ecgRecordingId = recordingId, ecgClass = ecgClass, ecgProbability = probability)
+        if (ecgClass == EcgClass.NOISY) {
+            pending = withEcg
+            return listOf(EpisodeAction.Updated(withEcg))
         }
-        val settled = open.copy(
-            status = status,
-            ecgRecordingId = recordingId,
-            ecgClass = ecgClass,
-            ecgProbability = probability
-        )
+        val status = if (ecgClass == EcgClass.AF) EpisodeStatus.CONFIRMED_AF else EpisodeStatus.NOT_AF
         pending = null
-        return listOf(EpisodeAction.Updated(settled))
+        return listOf(EpisodeAction.Updated(withEcg.copy(status = status)))
     }
 
-    /** Settles a pending episode as INCONCLUSIVE once no ECG arrived within [EpisodeConfig.ecgWaitMs]. */
+    /** Settles a pending episode as INCONCLUSIVE once no readable ECG arrived within [EpisodeConfig.ecgWaitMs]. */
     fun onTick(nowEpochMs: Long): List<EpisodeAction> = expire(nowEpochMs)
 
     private fun expire(nowEpochMs: Long): List<EpisodeAction> {
         val open = pending ?: return emptyList()
-        val requestedAt = lastRequestEpochMs ?: return emptyList()
+        val requestedAt = requestedAtEpochMs ?: return emptyList()
         if (nowEpochMs - requestedAt < config.ecgWaitMs) return emptyList()
         pending = null
         return listOf(EpisodeAction.Updated(open.copy(status = EpisodeStatus.INCONCLUSIVE)))
