@@ -513,3 +513,18 @@ Dicek setelah app jam (Watch6, Android 13 / API 33) dan app HP dipasang ulang.
 
 **Status:** kriteria [DEVICE ✓] Tahap 10 dicentang. 11.7 tetap "sebagian" karena Tile belum ada.
 
+## 2026-12-25 — Tes pemakaian biasa dengan SQI 0,94 (Watch6 + A23, 24 Des 15:30–17:25)
+
+**Hasil (dari database HP; logcat sudah kosong):**
+- Durasi hanya 1,9 jam. Batch terakhir masuk 17:24:56, lalu jam mati.
+- Pengiriman: 230 batch, seq 0–229 lengkap, tidak ada jeda > 30 dtk. Latensi dari akhir window sampai diterima HP: median 11,6 dtk, p99 40 dtk, maksimum 60 dtk.
+- Gerak: siang hari aktif, median `mag_std` 1,09 m/s². Akibatnya 189 dari 230 window ditolak motion gate.
+- 41 window bersih:
+  - 18 REGULAR (HR 82–108), 1 IRREGULAR (15:33, SQI 0,945, pNN50 0,62), 22 INSUFFICIENT.
+  - Dari 22 itu, 16 punya SQI 0,873–0,94, jadi akan dinilai dengan ambang lama.
+  - SQI window bersih siang hari: median 0,939, persentil 5 = 0,832. Saat tidur 24 Des medianya 0,995.
+- Tidak ada kejadian dan tidak ada permintaan ECG.
+- IBI Samsung kosong di 180 batch (layar mati, ADR-021). Tidak berpengaruh karena PPI dihitung dari PPG (ADR-022).
+
+**Catatan:** dengan SQI 0,94, siang hari yang aktif hanya sedikit window yang dinilai (19 dari 230). Perlu rekaman lebih panjang, termasuk tidur, untuk menilai cakupan dan alarm palsu. Konsumsi baterai jam juga perlu dicatat (Tahap 13).
+
